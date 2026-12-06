@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>MNS Planner</title></head>
+<body style="font-family:system-ui,sans-serif;padding:24px">
+<p>Ouverture…</p>
+<script>
+/* Même aiguillage que doGet (Code.gs) : ?f=tableau, ?f=arbitrage|validation, ?f=…/&qui=… (vacances), sinon questions en suspens. */
+(function(){
+  var p=new URLSearchParams(location.search), f=(p.get("f")||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+  var page="questions.html";
+  if(f==="arbitrage"||f==="validation") page="arbitrage.html";
+  else if(f==="tableau") page="tableau.html";
+  else if(p.get("f")||p.get("qui")) page="vacances.html";
+  location.replace(page+location.search+location.hash);
+})();
+</script>
+</body></html>

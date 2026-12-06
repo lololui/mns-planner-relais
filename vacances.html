@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>MNS Planner · souhaits des vacances</title><script src="relais.js"></script>
+<title>MNS Planner · souhaits des vacances</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout : une question par écran, gros boutons pleine largeur, barre d'action collée en bas (pouce). */
+:root{
+  --bg:#f3f7f9; --card:#ffffff; --fg:#10232e; --muted:#4f6672; --line:#d5e1e7;
+  --accent:#0a6e8a; --accent-soft:#e0f0f5; --on-accent:#ffffff; --sim:#b45309; --sim-soft:#fff4e0; --ok:#15803d; --off:#e6ecef;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1a21; --card:#132730; --fg:#e8f1f4; --muted:#9fb6c0; --line:#24414d;
+  --accent:#4cc3e0; --accent-soft:#163846; --on-accent:#06202a; --sim:#f5b453; --sim-soft:#3a2a10; --ok:#4ade80; --off:#1b323c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1a21; --card:#132730; --fg:#e8f1f4; --muted:#9fb6c0; --line:#24414d;
+  --accent:#4cc3e0; --accent-soft:#163846; --on-accent:#06202a; --sim:#f5b453; --sim-soft:#3a2a10; --ok:#4ade80; --off:#1b323c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-block:12px 0}
+.sim{background:var(--sim-soft);color:var(--sim);border:1.5px dashed var(--sim);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;text-align:center;letter-spacing:.04em}
+header{padding:14px 0 6px}
+.who{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mega{font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1;color:var(--accent);letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}
+.mega span{display:block;font-size:.46em;line-height:1.05;color:var(--fg);letter-spacing:0;margin-top:6px}
+.period{font-size:17px;color:var(--muted);margin-top:2px;font-weight:700}
+.pername{font-size:clamp(28px,8vw,38px);font-weight:700;line-height:1.1;color:var(--accent);margin-top:6px;text-wrap:balance}
+.foot .in{flex-wrap:wrap}
+.btn.back{flex:1 1 100%;background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.step{font-size:14px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+main{flex:1;padding:14px 0 200px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;margin:4px 0 8px;text-wrap:balance}
+h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
+.help{color:var(--muted);font-size:16px;margin:0 0 16px}
+.choices{display:grid;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{width:100%;min-height:60px;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-size:19px;font-weight:700;
+  background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}
+.grid2 .choice{min-height:52px;font-size:17px;padding:10px 12px}
+.choice .dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.choice[aria-pressed="true"] .dot{background:var(--accent);border-color:var(--accent)}
+.choice[aria-pressed="true"] .dot::after{content:"";width:10px;height:10px;border-radius:inherit;background:var(--on-accent)}
+.choice:focus-visible,.btn:focus-visible,.day:focus-visible,.step-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sub{margin-top:14px;padding:14px;background:var(--card);border:2px solid var(--accent);border-radius:14px}
+.sub p{margin:0 0 10px;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wk{grid-column:1/-1;font-size:14px;color:var(--muted);margin-top:4px}
+.day{font:inherit;min-height:56px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;padding:4px 0;line-height:1.1}
+.day small{display:block;font-size:12px;color:var(--muted)}
+.day b{font-size:18px}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.day[aria-pressed="true"] small{color:var(--on-accent)}
+.day:disabled{background:var(--off);color:var(--muted);border-style:dashed;cursor:not-allowed}
+.day em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.counter span{font-weight:700;font-size:19px}
+.seg{display:flex;gap:6px}
+.counter span small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.counter.wide{flex-wrap:wrap}
+.counter.wide .seg{width:100%}
+.counter.wide .step-btn{flex:1;width:auto;min-width:0}
+.step-btn{font:inherit;font-weight:700;width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;font-size:20px}
+.step-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+textarea{width:100%;font:inherit;font-size:17px;min-height:100px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:10px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.foot .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{font:inherit;font-weight:700;font-size:19px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:0 18px;cursor:pointer}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.start .choice{flex-direction:column;align-items:flex-start;gap:2px}
+.start .choice small{font-weight:400;font-size:15px;color:var(--muted)}
+.known{display:grid;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.known div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);font-size:17px}
+.known div:first-child{border-top:0}
+.known span{color:var(--muted)} .known b{text-align:right}
+.recap{display:grid;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.recap div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:16px}
+.recap div:first-child{border-top:0}
+.recap b,.recap span{min-width:0} .recap span{text-align:right;color:var(--muted)}
+.edit{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+.done{text-align:center;padding-top:30px}
+.done .big{font-size:64px;color:var(--ok);line-height:1}
+.agent{margin-top:20px;text-align:left;font-size:14px;color:var(--muted)}
+.agent pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;font-size:13px;color:var(--fg);white-space:pre-wrap;word-break:break-word}
+select,input[type=text],input[type=date]{width:100%;font:inherit;font-size:17px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:8px 10px}
+.cm{display:grid;gap:6px;margin:-2px 0 6px}
+.pd{margin-top:14px;padding:14px;background:var(--card);border:2px solid var(--accent);border-radius:14px;display:grid;gap:12px}
+.pd>p{margin:0;font-weight:700}
+.pdday b{display:block;margin-bottom:6px}
+.pdday .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pdday label{font-size:13px;color:var(--muted);display:grid;gap:3px}
+.pdday select{font-size:15px;min-height:44px;padding:6px}
+.pdday .full{grid-column:1/-1}
+.pdday .pdm span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.pdday .pdm div{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pdday .pdh{grid-column:1/-1;font-style:normal;font-weight:700;font-size:14px;margin-top:4px}
+.warn{margin:0;color:var(--sim);font-weight:700;font-size:15px}
+.new{display:inline-block;font-size:12px;font-weight:700;color:var(--sim);border:1.5px solid var(--sim);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="sim" id="simBan">SIMULATION · version 12 · aucune réponse n'est envoyée</div>
+  <header id="hd"></header>
+  <main id="app"></main>
+</div>
+<div class="foot" id="foot"><div class="in" id="footIn"></div></div>
+
+<script>
+/* ---------- Données connues de MNS Planner (cadre 2026-2027) ---------- */
+const TEAM={
+  "seb":{n:"Seb",repos:"lun",we:"B"}, "basil":{n:"Basil",repos:"lun",we:"B"}, "laurent-go":{n:"Laurent GO",repos:"lun",we:"B"},
+  "laurent-ga":{n:"Laurent GA",repos:"lun",we:"C"}, "vincent-b":{n:"Vincent B",repos:"jeu",we:"C"}, "vincent-c":{n:"Vincent C",repos:"ven",we:"C"},
+  "kamal":{n:"Kamal",repos:"mer",we:"A"}, "armelle":{n:"Armelle",repos:"lun",we:"A"}, "simon":{n:"Simon",repos:"mer",we:"A"}
+};
+const PERIODS={
+  fevrier:{label:"Vacances de février 2027 · du lun 15 au dim 28 février",short:"Vacances de février 2027",dates:"du lundi 15 au dimanche 28 février 2027",start:new Date(2027,1,15),we:["B","C"],closed:{},veille:false,avril:false},
+  printemps:{label:"Vacances de printemps 2027 · du lun 12 au dim 25 avril",short:"Vacances de printemps 2027",dates:"du lundi 12 au dimanche 25 avril 2027",start:new Date(2027,3,12),we:["A","B"],closed:{},veille:false,avril:true}
+};
+const JN=["dim","lun","mar","mer","jeu","ven","sam"], JL={lun:"Lundi",mar:"Mardi",mer:"Mercredi",jeu:"Jeudi",ven:"Vendredi"};
+const MOIS=["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const AUTRE="Autre horaire";
+const APPS=["Justin","Gwénaël"];                       // donnée de l'année (cadre B3)
+const ACTS=["Aquagym","Aquabike","Éveil","Aqua box"];
+const ACT_MAX={"Aquagym":5,"Aquabike":5,"Éveil":1,"Aqua box":1};   // Laurent, 02/12/2026
+const ACT_NOTE={"Éveil":"1 stage = 4 séances de 45 min, du mardi au vendredi (jamais le lundi)","Aqua box":"1 par semaine au plus"};
+function HEURES(a,b){const o=[];for(let m=Math.round(a*60);m<=Math.round(b*60);m+=15)o.push(`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,"0"):""}`);return o}
+const mn=s=>s==="Ouverture"?0:s==="Fermeture"?9999:(([h,m])=>(+h)*60+(+m||0))(String(s).split("h"));
+const MOMENTS=it=>it==="Aqua box"?["Le soir","Entre midi et 14h","Autre"]:["Entre midi et 14h","Le matin","Autre"];
+const debut=d=>d.j==="lun"?12:9;
+const debutPublic=d=>d.j==="lun"?12:d.j==="dim"?9:10;   // Élodie, P4 (02/12/2026) : du lundi au vendredi, aucune journée avant 9h45, donc rien avant 10h (cadre 2.1 bis)
+// Calendrier des formulaires (Élodie, questions en suspens P17, 02/12/2026) : date butoir = « 1 semaine après l'envoi ».
+// Aucune date en dur (Laurent, 05/12/2026) : la date d'envoi réelle est écrite par l'agent MNS Planner dans l'onglet « Période » de la feuille,
+// le script calcule la date butoir (envoi + 7 jours) et la donne ici dans CTX. Sans date d'envoi : texte général.
+// CTX = ce que le script lit dans la feuille au chargement : équipe (onglet « Équipe »), période, date butoir, formulaire fermé ou non, réponse déjà reçue.
+let CTX={periode:"",envoi:"",butoir:"",ferme:false,deja:"",responsable:"",equipe:[],aujourdhui:""}, PAR=false, PAS_PRET="";
+const dISO=s=>{const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d)};
+const dTxt=(s,an)=>{const d=dISO(s);return `${JOURS_L[d.getDay()]} ${d.getDate()} ${MOIS_L[d.getMonth()]}`+(an?` ${d.getFullYear()}`:"")};
+const hTxt=s=>dTxt(s)+(String(s).length>10?` à ${String(s).slice(11,16).replace(":","h")}`:"");
+const isoJour=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const AUJ=()=>CTX.aujourdhui||isoJour(new Date());
+const RESP=()=>"responsable de MNS Planner"+(CTX.responsable?` (${esc(CTX.responsable)})`:"");
+const JOURS_L=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], MOIS_L=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const BUTOIR=()=>CTX.butoir?dTxt(CTX.butoir):"une semaine après la réception de ce formulaire";
+const DEJA_TXT=()=>CTX.deja?`<div class="sub" style="margin-top:12px"><p>Tu as déjà répondu le ${hTxt(CTX.deja)}</p>Si tu envoies de nouveau ce formulaire, tes nouvelles réponses remplacent les anciennes.</div>`:"";
+const BUTOIR_TXT=()=>PAR?"":`<div class="sub" style="margin-top:0"><p>Tu as jusqu'${CTX.butoir?"au ":"à "}${BUTOIR()} pour répondre</p>Jusqu'à cette date, tu peux modifier tes réponses en renvoyant ce formulaire. Après cette date, le formulaire est fermé : tes demandes se font par écrit, directement à Élodie.</div>`+DEJA_TXT();
+
+const APERCU=!(window.google&&google.script&&google.script.run);
+let sendState="apercu", VERROU=false, LIEN_KO="", SEUL=null;
+let P=PERIODS.fevrier, DAYS=[], person=null, form=null, ans={}, extra={}, idx=0, screen="start", fromRecap=false;
+function setPeriod(k){P=PERIODS[k];P.key=k;DAYS=Array.from({length:14},(_,i)=>{const d=new Date(P.start);d.setDate(d.getDate()+i);return {id:i,j:JN[d.getDay()],n:d.getDate(),m:MOIS[d.getMonth()]}})}
+setPeriod("fevrier");
+
+/* ---------- Règles utilisées pour filtrer ---------- */
+/* Apprentis : donnée de l'année (2026-2027 : 2). samedi = fait les samedis pendant la période (cycle de 8 semaines, cadre B4) ; null = à confirmer */
+const APPRENTIS={
+  "justin":{n:"Justin",samedi:{fevrier:true,printemps:true}}, "gwenael":{n:"Gwénaël",samedi:{fevrier:false,printemps:false}}
+};
+/* Jours d'école des apprentis : ruban BPJEPS 2026-2027 (donnée de l'année, plannings/apprentis/ruban-bpjeps-2026-2027.md), le même pour tous les apprentis.
+   Clé = numéro du jour dans la période (0 = lundi de la semaine 1). h = heures d'école réelles ; matin = l'après-midi se fait à la piscine.
+   Règle (Élodie, mail du 03/12/2026, confirmée par Laurent le 04/12) : semaine d'école = 17h à la piscine ; semaine complète à la piscine = 35h ; un jour de congé posé = 7h. */
+const ECOLE={
+  fevrier:{0:{h:6.5},1:{h:7},2:{h:4,matin:true}},
+  printemps:{0:{h:6.5},1:{h:7},2:{h:4,matin:true}}
+};
+const ecoleW=w=>Object.entries(ECOLE[P.key]||{}).filter(([i])=>Math.floor(i/7)===w).map(([i,e])=>({d:DAYS[+i],...e}));
+const ecoleH=w=>ecoleW(w).reduce((t,e)=>t+e.h,0);
+const ecoleTxt=w=>{const e=ecoleW(w);if(!e.length)return "pas d'école";const n=e.map(x=>JL[x.d.j].toLowerCase()+(x.matin?" matin":""));return n.slice(0,-1).join(", ")+(n.length>1?" et ":"")+n[n.length-1]};
+const piscineW=(w,sam=true)=>{const e=ecoleW(w);if(!e.length)return "toute la semaine";return weekdays(w).filter(d=>!e.some(x=>x.d.id===d.id&&!x.matin)).map(d=>JL[d.j].toLowerCase()+(e.some(x=>x.d.id===d.id&&x.matin)?" après-midi":"")).concat(sam&&app_()&&app_().samedi[P.key]===true?["samedi"]:[]).join(", ")};
+const me=()=>person?TEAM[person]:null;
+/* Équipe (Laurent, 05/12/2026) : la feuille des contacts dit qui est actif et fait foi pour l'écriture du prénom (onglet « Équipe », écrit par l'agent MNS Planner).
+   Les données de planning (repos, week-ends) restent ici. Un écart entre les deux listes = une question à Élodie, jamais une supposition. */
+const MIENS=()=>Object.keys(TEAM).map(k=>({k,n:TEAM[k].n,role:"MNS"})).concat(Object.keys(APPRENTIS).map(k=>({k,n:APPRENTIS[k].n,role:"Apprenti"})));
+const FEUILLE=()=>(CTX.equipe||[]).filter(e=>norm(e.prenom)!=="elodie"&&norm(e.role).indexOf("chef")!==0);
+const EQUIPE=()=>FEUILLE().length?FEUILLE().map(e=>({n:e.prenom,role:e.role})):MIENS().map(m=>({n:m.n,role:m.role}));
+const INCONNUS=()=>FEUILLE().filter(e=>!MIENS().some(m=>m.k===norm(e.prenom))).map(e=>e.prenom);
+const MANQUANTS=()=>FEUILLE().length?MIENS().filter(m=>!FEUILLE().some(e=>norm(e.prenom)===m.k)):[];
+const REPRIS=()=>INCONNUS().map((x,i)=>extra["EQ"+i+".quoi"]||"");
+/* Apprenti du samedi pendant la période (donnée B4), confirmé par Élodie en E9 (ajouté le 04/12/2026) */
+const samNom=v=>Object.values(APPRENTIS).filter(a=>(a.samedi[P.key]===true)===v).map(a=>a.n).join(" et ")||"personne";
+const app_=()=>person?APPRENTIS[person]:null;
+const nameOf=()=>me()?me().n:app_()?app_().n:"Élodie";
+const wkLabel=w=>{const a=DAYS[w*7],b=DAYS[w*7+4];return `${a.n} au ${b.n} ${b.m}`};
+const weWeek=w=>!!me()&&P.we[w]===me().we;                 // fait le week-end cette semaine-là
+/* 4 ou 5 jours : une réponse par semaine sans week-end ; la semaine du week-end = 4 jours d'office (cadre 3.1 bis) */
+const cinq=w=>!weWeek(w)&&ans[w?"M1b":"M1a"]==="5 jours";
+const unQuatre=()=>!(cinq(0)&&cinq(1));
+function reposNow(w){ if(!me()||cinq(w)) return null;
+  if(ans.M4==="Non"&&extra.M4) return Object.keys(JL).find(k=>JL[k]===extra.M4); return me().repos }
+function weekdays(w){return DAYS.slice(w*7,w*7+5)}
+/* Apprenti qui fait les samedis : il peut aussi demander le samedi en congé (Laurent, 02/12/2026) */
+const samApp=()=>form===FORMS.apprenti&&!!app_()&&app_().samedi[P.key]===true;
+const jours=w=>samApp()?DAYS.slice(w*7,w*7+6):weekdays(w);
+function pris(ids){const s=new Set();ids.forEach(id=>{if(ans[id]==="Oui")(extra[id]||[]).forEach(d=>s.add(d))});return s}
+function libres(w,ids){const s=pris(ids);return weekdays(w).filter(d=>!P.closed[d.id]&&!s.has(d.id)).length}
+const LM=w=>libres(w,["M2","M3"]), LE=w=>libres(w,["T1"]);
+function stageOpts(w,n,mns){const o=["Pas de stage"];[3,4].forEach(k=>{if(k<=n)o.push(k+" jours")});
+  if(n>=5) o.push(mns&&weWeek(w)?"5 jours (avec le samedi)":mns&&!cinq(w)?"5 jours (avec ton jour de repos)":"5 jours");return o}
+function stageHelp(n){const p=5-n;return p>0?`Tu as ${p} jour(s) de congé, de formation ou de fermeture cette semaine : seuls les stages possibles sont proposés.`:"3 jours de congé ou de formation : pas de stage. 2 jours : 3 jours au plus."}
+function momentOpts(stage,w){const o=["Midi","Matin","Après-midi"];
+  if(stage&&stage.startsWith("5 jours")&&!weWeek(w)) return o.filter(x=>x!=="Matin"); return o}
+const momentHelp="Le même horaire toute la semaine, toujours entre 10h et 19h. Matin = entre 10h et 13h30 · Midi = pendant la fermeture, 13h30-15h · Après-midi = entre 15h et 19h. Le lundi, à partir de 12h (piscine fermée le matin). Le samedi, toujours 13h15-14h15. MNS Planner choisit l'heure exacte.";   // Élodie, mail du 03/12/2026
+function heuresDues(w){const base=weWeek(w)?40.5:27.5;let f=0;Object.keys(P.closed).forEach(i=>{i=+i;if(Math.floor(i/7)===w&&DAYS[i].j!==me().repos)f+=7});return base-f}
+const hfmt=h=>`${Math.floor(h)}h${h%1?"30":""}`;
+
+/* ---------- Questions ---------- */
+const MNS_QS=()=>[
+  {id:"M1a",t:"Semaine 1 : tu travailles sur 4 ou 5 jours ?",help:"Sur 5 jours, tu n'as pas de jour de repos en semaine cette semaine-là. Tu peux choisir différemment pour chaque semaine.",type:"one",opts:["4 jours","5 jours"],if:()=>!weWeek(0)},
+  {id:"M1b",t:"Semaine 2 : tu travailles sur 4 ou 5 jours ?",help:"Sur 5 jours, tu n'as pas de jour de repos en semaine cette semaine-là.",type:"one",opts:["4 jours","5 jours"],if:()=>!weWeek(1)},
+  {id:"M4",t:a=>`Ton jour de repos habituel est le ${JL[me().repos].toLowerCase()} : tu le gardes ?`,type:"one",opts:["Oui","Non"],
+    pick:{on:"Non",q:"Lequel à la place ?",opts:()=>Object.keys(JL).filter(k=>k!==me().repos).map(k=>JL[k])},if:a=>unQuatre()},
+  {id:"M2",t:"Tu poses des congés pendant ces vacances ?",help:"Écris tous tes congés de ces vacances, même ceux déjà posés auprès d'Élodie.",type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?"},
+  {id:"M3",t:"Tu as une formation pendant ces vacances ?",help:"Tes heures réelles de formation comptent dans ton temps de travail : par exemple, 10h de formation sur une semaine de 27h30, il te reste 17h30 au planning. Pour un rendez-vous personnel, pose des heures de congé.",type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?",
+    perdayQ:"Pour chaque jour : de quelle heure à quelle heure",fmtDay:r=>r.de+"-"+r.a,order:["de","a"],perday:[{k:"de",label:"De",opts:()=>HEURES(7,19)},{k:"a",label:"À",opts:()=>HEURES(8,20)}]},
+  {id:"M5",t:"Tu veux faire des leçons (heures sup) ?",type:"one",opts:["Non","Oui"],if:a=>LM(0)>=3||LM(1)>=3},
+  {id:"M6",t:"Semaine 1 : ton stage de leçons dure combien de jours ?",help:()=>stageHelp(LM(0)),type:"one",opts:()=>stageOpts(0,LM(0),true),if:a=>a.M5==="Oui"&&LM(0)>=3},
+  {id:"M7",t:"Semaine 2 : ton stage de leçons dure combien de jours ?",help:()=>stageHelp(LM(1)),type:"one",opts:()=>stageOpts(1,LM(1),true),if:a=>a.M5==="Oui"&&LM(1)>=3},
+  {id:"M8",t:"Semaine 1 : à quel moment tes leçons ?",help:momentHelp,type:"one",opts:a=>momentOpts(a.M6,0),if:a=>a.M5==="Oui"&&LM(0)>=3&&a.M6&&a.M6!=="Pas de stage"},
+  {id:"M9",t:"Semaine 2 : à quel moment tes leçons ?",help:momentHelp,type:"one",opts:a=>momentOpts(a.M7,1),if:a=>a.M5==="Oui"&&LM(1)>=3&&a.M7&&a.M7!=="Pas de stage"},
+  {id:"M10",t:"Si tu dois animer une activité, laquelle préfères-tu ?",help:"Pour l'équité, ce ne sera pas forcément celle-là, mais on essaiera.",type:"one",
+    opts:["Aquagym","Aquabike","Éveil","Peu importe"]},
+  {id:"M10b",t:"S'il faut remplacer l'animateur de l'éveil aquatique le jour de son repos, es-tu d'accord pour faire cette séance ?",help:"45 min. C'est Élodie qui choisit parmi ceux qui sont d'accord. En vrai, la question n'apparaît que si Élodie a prévu un stage d'éveil pendant ces vacances.",type:"one",opts:["Oui","Non"]},
+  {id:"S1",t:"Tu peux animer les aqua box prévues par Élodie ?",help:"C'est Élodie qui décide combien il y en a.",type:"one",opts:["Oui","Non","Seulement certaines"],note:"Seulement certaines",noteQ:"Lesquelles ?",noteP:"Ex. : celle de la semaine 1",if:()=>person==="seb"},
+  {id:"M11",t:"Une soirée que tu préférerais ne pas faire ?",help:"Tout le monde fait des soirées. On essaiera d'en tenir compte, sans garantie.",type:"one",
+    opts:()=>["Aucune préférence"].concat(Object.keys(JL).filter(k=>!(reposNow(0)&&reposNow(0)===k&&reposNow(1)===k)).map(k=>JL[k]))},
+  {id:"M12",t:"Y a-t-il une particularité ?",help:"Facultatif : un moment où tu ne peux pas travailler, une contrainte d'horaire, une erreur dans ce que MNS Planner sait de toi… Les règles du planning trancheront.",type:"text"},
+];
+const EQ_QS=()=>INCONNUS().map((x,i)=>({id:"EQ"+i,t:`« ${x} » : qui est-ce ?`,help:"Ce prénom est dans la liste de l'équipe, mais MNS Planner ne le connaît pas sous ce nom dans le planning. Rien n'est deviné : c'est toi qui dis.",type:"fields",
+    fields:[{k:"quoi",label:"C'est…",opts:MANQUANTS().map(m=>"La même personne que "+m.n).concat(["Un nouveau MNS","Un nouvel apprenti"])},
+      {k:"repos",label:"Son jour de repos habituel ?",opts:Object.values(JL),if:q=>extra[q.id+".quoi"]==="Un nouveau MNS"},
+      {k:"we",label:"Son équipe de week-end ?",opts:["A","B","C"],if:q=>extra[q.id+".quoi"]==="Un nouveau MNS"}]}))
+  .concat(MANQUANTS().map((m,i)=>({id:"EA"+i,t:`${m.n} n'est pas dans la liste de l'équipe : c'est normal ?`,help:"MNS Planner a cette personne dans le planning, mais elle n'est pas dans la liste de l'équipe pour ces vacances.",type:"one",
+    opts:["Oui, pas pendant ces vacances","Non, il faut l'ajouter"],if:()=>!REPRIS().includes("La même personne que "+m.n)})));
+const PER_QS=()=>[
+  {id:"E0",t:"L'équipe pour ces vacances : c'est juste ?",help:()=>"Laisse cochées les personnes qui font partie de l'équipe pendant ces vacances ; décoche celles qui n'en font plus partie. Les congés, eux, se demandent dans le formulaire de chacun."+(FEUILLE().length?"":" (Liste connue de MNS Planner : la liste de l'équipe n'a pas pu être lue.)"),type:"team"},
+  ...EQ_QS(),
+  {id:"E0b",t:"Quelqu'un de nouveau dans l'équipe ?",help:"Une personne qui n'est pas dans la liste de la question précédente.",type:"one",opts:["Non","Oui"]},
+  {id:"E0c",t:"La nouvelle personne",help:"S'il y en a plusieurs, écris les autres dans « Prénom », séparées par une virgule.",type:"fields",
+    fields:[{k:"prenom",label:"Prénom",text:true,ph:"Ex. : Paul"},{k:"role",label:"Rôle",opts:["MNS","Apprenti"]},
+      {k:"repos",label:"Son jour de repos habituel ?",opts:Object.values(JL),if:q=>extra[q.id+".role"]==="MNS"},
+      {k:"we",label:"Son équipe de week-end ?",opts:["A","B","C"],if:q=>extra[q.id+".role"]==="MNS"}],if:a=>a.E0b==="Oui"},
+  {id:"E1a",t:"Semaine 1 : combien d'activités, et à quel moment ?",help:"En plus de l'aquagym du samedi, déjà prévue. MNS Planner place lui-même le jour et l'animateur. Pas d'activité le soir, sauf l'aqua box.",type:"count",items:ACTS,moment:MOMENTS},
+  {id:"E1b",t:"Semaine 2 : combien d'activités, et à quel moment ?",help:"En plus de l'aquagym du samedi, déjà prévue. MNS Planner place lui-même le jour et l'animateur. Pas d'activité le soir, sauf l'aqua box.",type:"count",items:ACTS,moment:MOMENTS},
+  {id:"E2",t:"Des centres de loisirs (ALSH) viennent ?",help:"Sans public : 2 MNS dans le bassin choisi. Avec le public : surveillance normale. Jamais le lundi matin. Si tu ne sais pas encore : MNS Planner prévoit 2 MNS de 14h à 15h du lundi au vendredi, au cas où.",type:"one",opts:["Non","Oui","Je ne sais pas encore"],days:"Oui",daysQ:"Quels jours ?",
+    perdayQ:"Pour chaque jour : touche le ou les créneaux. Les heures habituelles se remplissent seules : change-les si besoin, puis choisis le bassin",
+    order:[["ma","md"],["xa","xd"],["aa","ad"]],
+    fmtDay:r=>{const c=r.c||[];return [c.includes("Matin")?`matin ${r.ma}-${r.md}, ${r.mb} bassin`:"",c.includes("14h-15h")?`midi ${r.xa}-${r.xd}, ${r.xb} bassin, sans public`:"",c.includes("Après-midi")?`après-midi ${r.aa}-${r.ad}, ${r.ab} bassin`:""].filter(Boolean).join(" + ")},
+    prefill:{"Matin":{ma:"10h",md:"12h"},"14h-15h":{xa:"14h",xd:"15h"},"Après-midi":{aa:"15h",ad:"17h"}},
+    perday:[{k:"c",label:"Créneaux",multi:true,full:true,opts:d=>d.j==="lun"?["14h-15h","Après-midi"]:["Matin","14h-15h","Après-midi"]},
+      {k:"ma",head:"Matin (avec le public)",label:"Arrivée",opts:()=>HEURES(10,12.5),if:r=>(r.c||[]).includes("Matin")},
+      {k:"md",label:"Départ",opts:()=>HEURES(10.5,14),if:r=>(r.c||[]).includes("Matin")},
+      {k:"mb",label:"Bassin",opts:()=>["Grand","Petit"],if:r=>(r.c||[]).includes("Matin")},
+      {k:"xa",head:"14h-15h (fermeture du midi, sans public : 2 MNS)",label:"Arrivée",opts:()=>HEURES(12,14.5),if:r=>(r.c||[]).includes("14h-15h")},
+      {k:"xd",label:"Départ",opts:()=>HEURES(12.5,15.5),if:r=>(r.c||[]).includes("14h-15h")},
+      {k:"xb",label:"Bassin",opts:()=>["Grand","Petit"],if:r=>(r.c||[]).includes("14h-15h")},
+      {k:"aa",head:"Après-midi (avec le public)",label:"Arrivée",opts:()=>HEURES(14.5,18),if:r=>(r.c||[]).includes("Après-midi")},
+      {k:"ad",label:"Départ",opts:()=>HEURES(15,19),if:r=>(r.c||[]).includes("Après-midi")},
+      {k:"ab",label:"Bassin",opts:()=>["Grand","Petit"],if:r=>(r.c||[]).includes("Après-midi")}]},
+  {id:"E3",t:"Espace ludique (toboggan, tapis) ?",help:"1h, plus 15 min de préparation et 15 min de rangement (à 2 MNS si possible). 4 MNS minimum. Jamais le lundi matin.",type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?",
+    perdayQ:"Pour chaque jour : heure de début et bassin",perday:[{k:"h",label:"Début",opts:d=>HEURES(debutPublic(d),17.5)},{k:"b",label:"Bassin",opts:()=>["Grand","Petit"]}]},
+  {id:"E5",t:"Un bassin fermé ou un événement (vidange, compétition) ?",type:"one",opts:["Non","Oui"]},
+  {id:"E5a",t:"Le bassin fermé ou l'événement",help:"Une vidange ferme le bassin toute la journée (public et activités) : seuls les jours sont demandés. Avec du public, toujours 3 SSA dans la structure, dont 2 au bord.",type:"fields",
+    fields:[{k:"quoi",label:"Quoi ?",opts:["Vidange","Compétition","Autre"]},{k:"prec",label:"Précise",text:true,ph:"Ex. : gala du club",if:q=>extra[q.id+".quoi"]==="Autre"},{k:"bassin",label:"Quel bassin ?",opts:["Grand bassin","Petit bassin","Toute la piscine"]}],
+    days:true,daysQ:"Quels jours ?",perdayQ:"Pour chaque jour : de quelle heure à quelle heure",order:["de","a"],perday:[{k:"de",label:"De",opts:d=>["Ouverture"].concat(HEURES(debut(d),18.5)),if:()=>extra["E5a.quoi"]!=="Vidange"},{k:"a",label:"À",opts:d=>HEURES(debut(d)+.5,19).concat(["Fermeture"]),if:()=>extra["E5a.quoi"]!=="Vidange"}],if:a=>a.E5==="Oui"},
+  {id:"E6",t:"Combien de personnes les veilles de fête (24 et 31 décembre), apprentis compris ?",help:"Ouvert de 9h à 12h. 3 minimum.",type:"one",opts:["3","4","5"],if:()=>P.veille},
+  {id:"E7",t:"Un apprenti anime-t-il une activité ?",help:"À partir des vacances d'avril, il peut animer seul, toujours avec un autre MNS au bord (pas forcément son tuteur). Seulement si on n'a pas besoin de lui en surveillance.",type:"one",opts:["Non","Oui"],if:()=>P.avril},
+  {id:"E7a",t:"L'activité de l'apprenti",type:"fields",fields:[{k:"app",label:"Quel apprenti ?",opts:APPS},{k:"act",label:"Quelle activité ?",opts:ACTS}],if:a=>P.avril&&a.E7==="Oui"},
+  {id:"E8",t:"École des apprentis : c'est juste ?",help:()=>`D'après leur calendrier de formation, Justin et Gwénaël sont à l'école : semaine 1, ${ecoleTxt(0)} ; semaine 2, ${ecoleTxt(1)}. Leurs congés, ils les demandent dans leur propre formulaire.`,type:"one",opts:["Oui, c'est juste","Non, il y a un changement"]},
+  {id:"E80",t:"Justin : ses vrais jours d'école ?",help:"Coche chaque jour d'école, même une demi-journée. Laisse vide s'il n'a pas école pendant ces vacances.",type:"daysonly",daysQ:"Jours d'école",if:a=>a.E8==="Non, il y a un changement"},
+  {id:"E81",t:"Gwénaël : ses vrais jours d'école ?",help:"Coche chaque jour d'école, même une demi-journée. Laisse vide s'il n'a pas école pendant ces vacances.",type:"daysonly",daysQ:"Jours d'école",if:a=>a.E8==="Non, il y a un changement"},
+  {id:"E9",t:"Apprenti du samedi : c'est juste ?",help:()=>`D'après le roulement des apprentis (cycles de 8 semaines), c'est ${samNom(true)} qui fait les samedis pendant ces vacances (aquagym du samedi en doublon avec un MNS). Si ce n'est pas lui, MNS Planner corrige avant d'envoyer les formulaires des MNS et des apprentis.`,type:"one",opts:()=>["Oui, c'est juste","Non, c'est "+samNom(false)],if:()=>samNom(true)!=="personne"},
+  {id:"E10",t:"Quand envoyer le formulaire aux MNS et aux apprentis ?",help:"MNS Planner ne l'envoie jamais avant d'avoir tes réponses. Dans les deux cas, ils ont une semaine pour répondre à partir du jour de l'envoi, avec une relance 3 jours avant la date butoir.",type:"one",opts:["Dès que prêt","À cette date"],date:"À cette date",dateQ:"Quel jour ?"},
+];
+const ELO_QS=()=>[
+  {id:"T1",t:"Tu poses des congés pendant ces vacances ?",help:"Écris tous tes congés de ces vacances, même ceux déjà inscrits dans ton Excel.",type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?"},
+  {id:"T2",t:"Semaine 1 : tu fais des leçons ?",help:"Tu n'es pas dans la surveillance : tu choisis toi-même tes jours et tes horaires, entre 10h et 19h (le lundi à partir de 12h).",type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?",week:0,
+    perdayQ:"Pour chaque jour : tes horaires de leçons",fmtDay:r=>r.de+"-"+r.a,order:["de","a"],perday:[{k:"de",label:"De",opts:d=>HEURES(d.j==="lun"?12:10,18)},{k:"a",label:"À",opts:d=>HEURES(d.j==="lun"?13:11,19)}],if:()=>LE(0)>=1},
+  {id:"T3",t:"Semaine 2 : tu fais des leçons ?",help:"Tu n'es pas dans la surveillance : tu choisis toi-même tes jours et tes horaires, entre 10h et 19h (le lundi à partir de 12h).",type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?",week:1,
+    perdayQ:"Pour chaque jour : tes horaires de leçons",fmtDay:r=>r.de+"-"+r.a,order:["de","a"],perday:[{k:"de",label:"De",opts:d=>HEURES(d.j==="lun"?12:10,18)},{k:"a",label:"À",opts:d=>HEURES(d.j==="lun"?13:11,19)}],if:()=>LE(1)>=1},
+  {id:"T6",t:"S'il manque un MNS, peux-tu venir sur le bassin ?",help:"Tu n'es jamais dans la grille des vacances. S'il reste un trou de surveillance, MNS Planner te le signale : c'est toi qui décides de venir.",type:"one",opts:["Non","Oui, n'importe quel jour","Oui, certains jours"],days:"Oui, certains jours",daysQ:"Lesquels ?"},
+];
+const APP_QS=()=>[
+  {id:"A1",t:"Tu poses des congés pendant ces vacances ?",help:()=>"Choisis les jours que tu veux : un seul ou plusieurs, comme tu veux. Écris tous tes congés de ces vacances, même ceux déjà posés auprès d'Élodie. Rappel : 35h par semaine à la piscine, 17h la semaine d'école ; un jour de congé compte 7h. Ce sont des vœux, pas prioritaires : acceptés seulement si le planning le permet."+(ecoleW(0).some(x=>x.matin)?" Le mercredi de la semaine 1, tu as école le matin : ton congé ne porte que sur l'après-midi.":""),type:"one",opts:["Non","Oui"],days:"Oui",daysQ:"Quels jours ?"},
+];
+const FORMS={
+  mns:{who:()=>"Questionnaire MNS · "+me().n+(PAR?" · rempli par Élodie":""),qs:MNS_QS,hello:()=>PAR?"Bonjour Élodie":"Bonjour "+me().n},
+  periode:{who:()=>"Élodie · la période",qs:PER_QS,hello:()=>"Bonjour Élodie",intro:"Tes réponses servent à MNS Planner (l'assistant informatique qui prépare les plannings). Ce que toi seule sais sur ces vacances : activités, centres de loisirs, espace ludique, événements, école des apprentis. Environ 2 minutes."},
+  apprenti:{who:()=>"Questionnaire apprenti · "+app_().n+(PAR?" · rempli par Élodie":""),qs:APP_QS,hello:()=>PAR?"Bonjour Élodie":"Bonjour "+app_().n},
+  elodie:{who:()=>"Élodie · en tant que MNS",qs:ELO_QS,hello:()=>"Bonjour Élodie",intro:"Tu n'es pas dans le planning des MNS, mais tes congés, tes leçons et tes dépannages comptent. Tes leçons, c'est toi qui choisis les jours et les horaires. MNS Planner ne te place jamais d'office sur le bassin."},
+};
+
+/* ---------- Moteur ---------- */
+const $=id=>document.getElementById(id);
+const call=(v)=>typeof v==="function"?v(ans):v;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const qsNow=()=>form.qs().filter(q=>!q.if||q.if(ans));
+function answered(q){
+  if(q.type==="text") return true;
+  if(q.type==="count") return q.items.every(it=>{if(!ans[q.id]||ans[q.id][it]===undefined)return false;if(!q.moment||ans[q.id][it]===0)return true;
+    const m=(ans[q.id+"m"]||{})[it];return !!m&&(m!=="Autre"||!!((ans[q.id+"mt"]||{})[it]||"").trim())});
+  if(q.type==="daysonly"||q.type==="team") return true;
+  if(q.type==="fields") return fieldsOk(q)&&(!q.days||(extra[q.id]||[]).length>0)&&(!q.perday||perdayOk(q));
+  if(!ans[q.id]||!call(q.opts).includes(ans[q.id])) return false;
+  if(q.days&&ans[q.id]===q.days) return (extra[q.id]||[]).length>0&&(!q.perday||perdayOk(q));
+  if(q.pick&&ans[q.id]===q.pick.on) return !!extra[q.id];
+  if(q.date&&ans[q.id]===q.date) return /^\d{4}-\d{2}-\d{2}$/.test(extra[q.id+"d"]||"")&&extra[q.id+"d"]>=AUJ();
+  return true;
+}
+function fieldsOn(q){return (q.fields||[]).filter(f=>!f.if||f.if(q))}
+function fieldsOk(q){return fieldsOn(q).every(f=>String(extra[q.id+"."+f.k]||"").trim())}
+const pdOn=(q,r)=>q.perday.filter(f=>!f.if||f.if(r));
+const pdPairs=(q,r)=>!q.order?[]:(Array.isArray(q.order[0])?q.order:[q.order]).filter(([x,y])=>pdOn(q,r).some(f=>f.k===x)&&pdOn(q,r).some(f=>f.k===y));
+const pdBad=(q,r)=>pdPairs(q,r).some(([x,y])=>r[x]&&r[y]&&mn(r[x])>=mn(r[y]));
+function perdayOk(q){const m=extra[q.id+"@"]||{};return (extra[q.id]||[]).every(id=>{const r=m[id]||{};
+  return pdOn(q,r).every(f=>Array.isArray(r[f.k])?r[f.k].length:r[f.k])&&!pdBad(q,r)})}
+function fieldsBlock(q){return fieldsOn(q).map(f=>{const v=extra[q.id+"."+f.k]||"";
+  if(f.text) return `<div class="sub"><p>${f.label}</p><input type="text" data-ft="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||"")}"></div>`;
+  return `<div class="sub"><p>${f.label}</p><div class="grid2">`+f.opts.map(o=>`<button class="choice" data-fk="${f.k}" data-v="${esc(o)}" aria-pressed="${v===o}">${esc(o)}</button>`).join("")+`</div></div>`}).join("")}
+function perdayBlock(q){const sel=extra[q.id]||[];if(!q.perday||!sel.length)return "";const m=extra[q.id+"@"]||{};
+  if(sel.every(id=>!pdOn(q,m[id]||{}).length))return "";
+  let h=`<div class="pd"><p>${q.perdayQ||"Pour chaque jour :"}</p>`;
+  sel.forEach(id=>{const d=DAYS[id],r=m[id]||{};h+=`<div class="pdday"><b>${JL[d.j]} ${d.n} ${d.m}</b><div class="row">`+pdOn(q,r).map(f=>(f.head?`<i class="pdh">${f.head}</i>`:"")+(f.multi?`<div class="full pdm"><span>${f.label}</span><div>`+f.opts(d).map(o=>`<button class="chip" data-pdm="${id}" data-k="${f.k}" data-v="${esc(o)}" aria-pressed="${(r[f.k]||[]).includes(o)}">${esc(o)}</button>`).join("")+`</div></div>`:`<label${f.full?' class="full"':""}>${f.label}<select data-pd="${id}" data-k="${f.k}"><option value="">…</option>`+f.opts(d).map(o=>`<option ${r[f.k]===o?"selected":""}>${o}</option>`).join("")+`</select></label>`)).join("")+`</div></div>`});
+  if(sel.some(id=>pdBad(q,m[id]||{}))) h+=`<p class="warn">L'heure de fin doit être après l'heure de début.</p>`;
+  return h+`</div>`}
+function dayOff(d,q){ if(P.closed[d.id]) return P.closed[d.id];
+  if(form===FORMS.apprenti){const e=(ECOLE[P.key]||{})[d.id]; return e&&!e.matin?"école":""}
+  if(form===FORMS.mns&&q.id!=="M3"&&q.id!=="M2") return "";
+  if(form===FORMS.mns&&reposNow(Math.floor(d.id/7))===d.j) return "repos";
+  if(form===FORMS.mns&&q.id==="M3"&&ans.M2==="Oui"&&(extra.M2||[]).includes(d.id)) return "congé";
+  if(form===FORMS.elodie&&q.id!=="T1"&&ans.T1==="Oui"&&(extra.T1||[]).includes(d.id)) return "congé"; return "" }
+function daysGrid(q){
+  const sel=extra[q.id]||[]; let h=`<div class="sub"><p>${q.daysQ}</p><div class="days"${samApp()?' style="grid-template-columns:repeat(6,minmax(0,1fr))"':""}>`;
+  [0,1].filter(w=>q.week===undefined||q.week===w).forEach(w=>{h+=`<div class="wk">Semaine ${w+1}${weWeek(w)?" · tu fais le week-end":""}</div>`;
+    jours(w).forEach(d=>{const off=dayOff(d,q);
+      h+=`<button class="day" data-day="${d.id}" ${off?"disabled":""} aria-pressed="${sel.includes(d.id)}" aria-label="${d.j} ${d.n} ${d.m}${off?" ("+off+")":""}"><small>${d.j}</small><b>${d.n}</b>${off?`<em>${off}</em>`:""}</button>`})});
+  return h+`</div></div>`;
+}
+function header(){
+  if(screen==="attente"||screen==="paspret"||screen==="ferme"||screen==="start"){$("hd").innerHTML=`<div class="mega">Planning des vacances</div><div class="pername">${P.short}</div><div class="period">${P.dates}</div>`;return}
+  const v=qsNow(), pct=screen==="q"?Math.round(idx/v.length*100):100;
+  $("hd").innerHTML=`<div class="who">${esc(form.who())}</div><div class="pername">${P.short}</div><div class="period">${P.dates}</div>
+   <div class="bar"><i style="width:${screen==="intro"?0:pct}%"></i></div><div class="step">${screen==="q"?`Question ${idx+1} sur ${v.length}`:screen==="intro"?"Avant de commencer":screen==="recap"?"Vérifie tes réponses":screen==="sur"?"Dernière vérification":"Terminé"}</div>`;
+}
+function open(kind,p){form=FORMS[kind];person=p||null;ans={};extra={};idx=0;fromRecap=false;screen="intro";render();scrollTo(0,0)}
+function render(){
+  header(); const app=$("app"), fi=$("footIn");
+  if(screen==="start"){
+    if(LIEN_KO){app.innerHTML=`<h1>Lien non reconnu</h1><p class="help">Le nom « ${esc(LIEN_KO)} » n'est pas dans la liste. Utilise le lien personnel que tu as reçu, ou demande-le au ${RESP()}.</p>`;fi.innerHTML="";$("foot").hidden=true;return}
+    if(!APERCU&&SEUL){app.innerHTML=`<h1>Choisis ton nom</h1><div class="grid2">${SEUL==="mns"?Object.keys(TEAM).map(k=>`<button class="choice" data-mns="${k}">${TEAM[k].n}</button>`).join(""):Object.keys(APPRENTIS).map(k=>`<button class="choice" data-app="${k}">${APPRENTIS[k].n}</button>`).join("")}</div>`;
+      fi.innerHTML="";$("foot").hidden=true;
+      app.querySelectorAll("[data-mns]").forEach(b=>b.onclick=()=>open("mns",b.dataset.mns));
+      app.querySelectorAll("[data-app]").forEach(b=>b.onclick=()=>open("apprenti",b.dataset.app));return}
+    app.innerHTML=`<h1>Tester les questionnaires</h1><p class="help">En vrai, chacun reçoit seulement son propre lien. Ici, choisis la période puis la personne.</p>
+     <h3>Période</h3><div class="choices start">${Object.keys(PERIODS).map(k=>`<button class="choice" data-per="${k}" aria-pressed="${P.key===k}">${PERIODS[k].short}<small>${PERIODS[k].dates}</small></button>`).join("")}</div>
+     <h3>Un MNS</h3><div class="grid2">${Object.keys(TEAM).map(k=>`<button class="choice" data-mns="${k}">${TEAM[k].n}</button>`).join("")}</div>
+     <h3>Un apprenti</h3><div class="grid2">${Object.keys(APPRENTIS).map(k=>`<button class="choice" data-app="${k}">${APPRENTIS[k].n}</button>`).join("")}</div>
+     <h3>Élodie</h3><div class="choices start">
+      <button class="choice" data-f="periode">Élodie · la période<small>À remplir en premier : les formulaires des MNS s'adaptent à ces réponses</small></button>
+      <button class="choice" data-f="elodie">Élodie · en tant que MNS<small>Tes congés, tes leçons, dépannage</small></button></div>`;
+    fi.innerHTML=""; $("foot").hidden=true;
+    app.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{setPeriod(b.dataset.per);render()});
+    app.querySelectorAll("[data-mns]").forEach(b=>b.onclick=()=>open("mns",b.dataset.mns));
+    app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>open(b.dataset.f));
+    app.querySelectorAll("[data-app]").forEach(b=>b.onclick=()=>open("apprenti",b.dataset.app));
+    return;
+  }
+  if(screen==="attente"){app.innerHTML=`<p class="help">Chargement…</p>`;fi.innerHTML="";$("foot").hidden=true;return}
+  if(screen==="paspret"){app.innerHTML=`<h1>Formulaire pas encore prêt</h1><p class="help">Ce formulaire n'est pas encore prêt pour la période « ${esc(PAS_PRET)} ». Préviens le ${RESP()}.</p>`;fi.innerHTML="";$("foot").hidden=true;return}
+  if(screen==="ferme"){app.innerHTML=`<h1>${CTX.deja?"Pour modifier, vois Élodie":"Le formulaire est fermé"}</h1><p class="help" style="font-size:18px">La date butoir${CTX.butoir?" ("+dTxt(CTX.butoir)+")":""} est passée. ${CTX.deja?`Tes réponses du ${hTxt(CTX.deja)} sont bien enregistrées. Pour tout changement, vois Élodie directement.`:"Fais tes demandes par écrit, directement à Élodie."}</p>`;fi.innerHTML="";$("foot").hidden=true;return}
+  $("foot").hidden=false;
+  if(screen==="sur"){
+    app.innerHTML=`<h2>Es-tu sûr de tes réponses ?</h2><p class="help" style="font-size:18px;color:var(--fg)">Tu pourras les modifier jusqu'${CTX.butoir?"au "+BUTOIR():"à la date butoir ("+BUTOIR()+")"}. Après, pour tout changement, vois Élodie directement.</p>`;
+    fi.innerHTML=`<button class="btn" id="bk">Revoir</button><button class="btn primary" id="nx">Oui, envoyer</button>`;
+    $("bk").onclick=()=>{screen="recap";render();scrollTo(0,0)}; $("nx").onclick=()=>{screen="done";sendState="sending";render();scrollTo(0,0);envoyer()}; return;
+  }
+  if(screen==="intro"){
+    if(form===FORMS.mns){const m=me();
+      app.innerHTML=`<h2>${esc(form.hello())}</h2>${PAR?`<div class="sub" style="margin-top:0;margin-bottom:12px"><p>Tu remplis ce formulaire à la place de ${esc(nameOf())}</p>La date butoir est passée : recopie ici ce que ${esc(nameOf())} t'a demandé par écrit. Les questions sont écrites comme pour ${esc(nameOf())} : « tu », c'est ${esc(nameOf())}. La réponse sera notée « rempli par Élodie ».</div>`:""}<p class="help" style="font-size:18px">Ce formulaire est ${PAR?"au nom de "+esc(m.n):"à ton nom"} et prend environ 2 minutes. Voici ce que MNS Planner (l'assistant informatique qui prépare les plannings) sait déjà : ${PAR?"pas besoin":"tu n'as pas à"} le redire.</p>
+       <div class="known"><div><span>Jour de repos habituel</span><b>${JL[m.repos]}</b></div>
+        <div><span>Week-end (équipe ${m.we})</span><b>${P.we[0]===m.we?"semaine 1":P.we[1]===m.we?"semaine 2":"pas pendant ces vacances"}</b></div>
+        ${P.we.includes(m.we)?`<div><span>Semaine du week-end</span><b>4 jours en semaine, d'office</b></div>`:""}
+        <div><span>Heures dues semaine 1</span><b>${hfmt(heuresDues(0))}</b></div><div><span>Heures dues semaine 2</span><b>${hfmt(heuresDues(1))}</b></div></div>
+       <p class="help" style="margin-top:12px">Une erreur ? Dis-le dans la dernière question.</p>${BUTOIR_TXT()}`;
+    } else if(form===FORMS.apprenti){const a=app_(), sam=a.samedi[P.key];
+      app.innerHTML=`<h2>${esc(form.hello())}</h2>${PAR?`<div class="sub" style="margin-top:0;margin-bottom:12px"><p>Tu remplis ce formulaire à la place de ${esc(nameOf())}</p>La date butoir est passée : recopie ici ce que ${esc(nameOf())} t'a demandé par écrit. Les questions sont écrites comme pour ${esc(nameOf())} : « tu », c'est ${esc(nameOf())}. La réponse sera notée « rempli par Élodie ».</div>`:""}<p class="help" style="font-size:18px;color:var(--fg)"><b>Pendant les vacances, tu fais 35h par semaine à la piscine, et 17h la semaine où tu as école</b>. Tu es ${P.avril?"surtout en surveillance":"en surveillance"}. Ce formulaire sert seulement à demander des congés. Environ 1 minute.</p>
+       <div class="sub" style="margin-top:0"><p>Important : tes vœux ne sont pas prioritaires</p>Le planning se construit d'abord avec les MNS, puis on regarde ce qui est possible pour toi, selon les besoins du service. Tu auras la réponse (accepté ou non) avec le planning.</div>
+       <div class="known">${[0,1].map(w=>`<div><span>Semaine ${w+1} : école</span><b>${ecoleH(w)?ecoleTxt(w)+" ("+hfmt(ecoleH(w))+")":"pas d'école"}</b></div><div><span>Semaine ${w+1} : à la piscine</span><b>${hfmt(ecoleH(w)?17:35)} (${piscineW(w)})</b></div>`).join("")}
+        <div><span>Samedis pendant ces vacances</span><b>${sam===true?"tu les fais":sam===false?"tu ne les fais pas":"à confirmer"}</b></div></div>${BUTOIR_TXT()}`;
+    } else app.innerHTML=`<h2>${esc(form.hello())}</h2><p class="help" style="font-size:18px">${form.intro}</p>`;
+    fi.innerHTML=(VERROU?"":`<button class="btn" id="bk">Retour</button>`)+`<button class="btn primary" id="nx">Commencer</button>`;
+    if($("bk")) $("bk").onclick=()=>{screen="start";render()}; $("nx").onclick=()=>{screen="q";render();scrollTo(0,0)}; return;
+  }
+  if(screen==="q"){
+    const q=qsNow()[idx], help=call(q.help);
+    let h=`<h2>${esc(call(q.t))}</h2><p class="help">${help?esc(help):(q.type==="text"?"Tu peux laisser vide.":"Touche une réponse.")}</p>`;
+    if(q.type==="count"){
+      h+=`<div class="choices">`+q.items.map(it=>{const n=ans[q.id]&&ans[q.id][it];
+        const mx=ACT_MAX[it]||2;let r=`<div class="counter${mx>2?" wide":""}"><span>${it}${ACT_NOTE[it]?`<small>${ACT_NOTE[it]}</small>`:""}</span><div class="seg">`+Array.from({length:mx+1},(_,k)=>k).map(k=>`<button class="step-btn" data-it="${it}" data-n="${k}" aria-pressed="${n===k}" aria-label="${it} ${k}">${k}</button>`).join("")+`</div></div>`;
+        if(q.moment&&n>0){const cur=(ans[q.id+"m"]||{})[it]||"";
+          r+=`<div class="cm"><select data-cm="${it}" aria-label="${it} : à quel moment ?"><option value="">${it} : à quel moment ?</option>`+q.moment(it).map(o=>`<option ${cur===o?"selected":""}>${o}</option>`).join("")+`</select>`+
+            (cur==="Autre"?`<input type="text" data-cmt="${it}" placeholder="Ex. : 10h30" value="${esc((ans[q.id+"mt"]||{})[it]||"")}">`:"")+`</div>`}
+        return r}).join("")+`</div>`;
+    } else if(q.type==="fields"){
+      h+=fieldsBlock(q); if(q.days) h+=daysGrid(q)+perdayBlock(q);
+    } else if(q.type==="daysonly"){
+      h+=daysGrid(q);
+    } else if(q.type==="team"){
+      const out=new Set(ans[q.id]||[]);
+      h+=`<div class="grid2">`+EQUIPE().map(e=>`<button class="choice" data-tm="${esc(e.n)}" aria-pressed="${!out.has(e.n)}"><span class="dot"></span>${esc(e.n)}${norm(e.role).indexOf("apprenti")===0?" (apprenti)":""}</button>`).join("")+`</div>`;
+    } else if(q.type==="text"){
+      h+=`<textarea id="txt" placeholder="Ex. : pas le mardi matin">${esc(ans[q.id]||"")}</textarea>`;
+    } else {
+      h+=`<div class="choices">`+call(q.opts).map(o=>`<button class="choice" data-o="${esc(o)}" aria-pressed="${ans[q.id]===o}"><span class="dot"></span>${esc(o)}</button>`).join("")+`</div>`;
+      if(q.days&&ans[q.id]===q.days) h+=daysGrid(q)+perdayBlock(q);
+      if(q.pick&&ans[q.id]===q.pick.on) h+=`<div class="sub"><p>${q.pick.q}</p><div class="choices">`+call(q.pick.opts).map(o=>`<button class="choice" data-p="${o}" aria-pressed="${extra[q.id]===o}"><span class="dot"></span>${o}</button>`).join("")+`</div></div>`;
+      if(q.note&&ans[q.id]===q.note) h+=`<div class="sub"><p>${q.noteQ}</p><textarea id="note" placeholder="${esc(q.noteP)}">${esc(extra[q.id+"n"]||"")}</textarea></div>`;
+      if(q.date&&ans[q.id]===q.date){const dv=extra[q.id+"d"]||"";
+        h+=`<div class="sub"><p>${q.dateQ}</p><input type="date" id="dt" min="${AUJ()}" value="${esc(dv)}">`+(dv&&dv<AUJ()?`<p class="warn" style="margin-top:8px">Cette date est déjà passée : choisis aujourd'hui ou un jour à venir.</p>`:dv?`<p style="margin:8px 0 0;font-weight:400">${dTxt(dv,true)}</p>`:"")+`</div>`}
+    }
+    app.innerHTML=h;
+    app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ans[q.id]=b.dataset.o;render()});
+    app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{extra[q.id]=b.dataset.p;render()});
+    app.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const s=new Set(extra[q.id]||[]),d=+b.dataset.day;s.has(d)?s.delete(d):s.add(d);extra[q.id]=[...s].sort((a,b)=>a-b);render()});
+    app.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{ans[q.id]=ans[q.id]||{};ans[q.id][b.dataset.it]=+b.dataset.n;render()});
+    const note=$("note"); if(note) note.oninput=()=>{extra[q.id+"n"]=note.value};
+    app.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{const s=new Set(ans[q.id]||[]),n=b.dataset.tm;s.has(n)?s.delete(n):s.add(n);ans[q.id]=[...s];render()});
+    const dt=$("dt"); if(dt) dt.onchange=()=>{extra[q.id+"d"]=dt.value;render()};
+    const refresh=()=>{const ok=answered(q);if($("nx"))$("nx").disabled=!ok;if($("rc"))$("rc").disabled=!ok};
+    app.querySelectorAll("[data-fk]").forEach(b=>b.onclick=()=>{extra[q.id+"."+b.dataset.fk]=b.dataset.v;render()});
+    app.querySelectorAll("[data-ft]").forEach(i=>i.oninput=()=>{extra[q.id+"."+i.dataset.ft]=i.value;refresh()});
+    app.querySelectorAll("[data-pdm]").forEach(x=>x.onclick=()=>{const m=extra[q.id+"@"]=extra[q.id+"@"]||{},d=+x.dataset.pdm,r=(m[d]=m[d]||{}),k=x.dataset.k,v=x.dataset.v,a=new Set(r[k]||[]);if(a.has(v))a.delete(v);else{a.add(v);const pf=q.prefill&&q.prefill[v];if(pf)Object.keys(pf).forEach(z=>{if(!r[z])r[z]=pf[z]})}const ordre=(q.perday.find(f=>f.k===k).opts(DAYS[d]));r[k]=ordre.filter(o=>a.has(o));render()});
+    app.querySelectorAll("[data-pd]").forEach(x=>x.onchange=()=>{const m=extra[q.id+"@"]=extra[q.id+"@"]||{},d=+x.dataset.pd;const r=(m[d]=m[d]||{});r[x.dataset.k]=x.value;const pf=q.prefill&&q.prefill[x.value];if(pf)Object.keys(pf).forEach(k=>{if(!r[k])r[k]=pf[k]});render()});
+    app.querySelectorAll("[data-cm]").forEach(x=>x.onchange=()=>{(ans[q.id+"m"]=ans[q.id+"m"]||{})[x.dataset.cm]=x.value;render()});
+    app.querySelectorAll("[data-cmt]").forEach(i=>i.oninput=()=>{(ans[q.id+"mt"]=ans[q.id+"mt"]||{})[i.dataset.cmt]=i.value;refresh()});
+    const txt=$("txt"); if(txt) txt.oninput=()=>{ans[q.id]=txt.value};
+    const last=idx===qsNow().length-1;
+    fi.innerHTML=(fromRecap?`<button class="btn back" id="rc" ${answered(q)?"":"disabled"}>Revenir au récapitulatif</button>`:"")+`<button class="btn" id="bk">Retour</button><button class="btn primary" id="nx" ${answered(q)?"":"disabled"}>${last?"Vérifier":"Suivant"}</button>`;
+    if(fromRecap) $("rc").onclick=()=>{const u=qsNow().findIndex(x=>!answered(x));if(u>=0){idx=u;render();scrollTo(0,0);return}screen="recap";render();scrollTo(0,0)};
+    $("bk").onclick=()=>{if(idx===0)screen="intro";else idx--;render();scrollTo(0,0)};
+    $("nx").onclick=()=>{if(idx<qsNow().length-1)idx++;else screen="recap";render();scrollTo(0,0)};
+    if(fromRecap&&!answered(q)&&!help) app.querySelector(".help").textContent="Nouvelle question après ta modification : réponds-y avant de revenir au récapitulatif.";
+    return;
+  }
+  if(screen==="recap"){ fromRecap=false;
+    app.innerHTML=`<h2>Tes réponses</h2><p class="help">Tout est juste ? Touche « Modifier » pour changer une réponse.</p><div class="recap">`+
+      qsNow().map((q,i)=>`<div><b>${esc(call(q.t))}</b><span>${fmt(q)}<button class="edit" data-i="${i}">Modifier</button></span></div>`).join("")+`</div>`;
+    app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{idx=+b.dataset.i;fromRecap=true;screen="q";render();scrollTo(0,0)});
+    fi.innerHTML=`<button class="btn" id="bk">Retour</button><button class="btn primary" id="nx">${APERCU?"Envoyer (aperçu)":"Envoyer mes réponses"}</button>`;
+    $("bk").onclick=()=>{screen="q";idx=qsNow().length-1;render()}; $("nx").onclick=()=>{if(!APERCU&&!PAR&&(form===FORMS.mns||form===FORMS.apprenti)){screen="sur";render();scrollTo(0,0);return}screen="done";sendState=APERCU?"apercu":"sending";render();scrollTo(0,0);if(!APERCU)envoyer()}; return;
+  }
+  if(screen==="done"){
+    const row=qsNow().map(q=>`${q.id}=${fmt(q,true)}`).join(" | ");
+    const voeu=form===FORMS.apprenti&&ans.A1==="Oui"?`<p class="help" style="font-size:17px;color:var(--fg)">Ton vœu est enregistré. Il sera accepté seulement si le planning le permet : tu auras la réponse avec le planning.</p>`:"";
+    const msg={apercu:`<p class="help">Aperçu : rien n'a été envoyé. Dans le vrai formulaire, la réponse part dans le tableau de MNS Planner.</p>`,
+      sending:`<p class="help">Envoi en cours…</p>`,
+      saved:`<p class="help"><b>Tes réponses sont enregistrées.</b> Tu peux fermer cette page.</p>`,
+      manual:`<p class="help"><b>L'envoi n'a pas marché.</b> Copie tes réponses ci-dessous et envoie-les au ${RESP()} par SMS ou par mail.</p>`}[sendState];
+    app.innerHTML=`<div class="done"><div class="big">${sendState==="manual"?"✉":"✓"}</div><h2>${sendState==="manual"?"Dernière étape":"Merci, c'est noté"}</h2>${voeu}${msg}</div>
+     <div class="agent">${sendState==="apercu"?"Ce que MNS Planner lirait dans le tableau :":"Tes réponses :"}<pre id="txt"></pre></div><p class="help" id="st" role="status"></p>`;
+    $("txt").textContent=`${nameOf()}${form===FORMS.apprenti?" (apprenti, vœux non prioritaires)":""} | ${P.short} | ${row}`;
+    fi.innerHTML=sendState==="apercu"?`<button class="btn primary" id="nx">Tester une autre personne</button>`:sendState==="manual"?`<button class="btn primary" id="cp">Copier mes réponses</button>`:"";
+    if($("nx")) $("nx").onclick=()=>{screen="start";render();scrollTo(0,0)};
+    if($("cp")) $("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("txt").textContent);$("st").textContent="Copié.";}catch(e){$("st").textContent="Sélectionne le texte ci-dessus et copie-le.";}};
+  }
+}
+function envoyer(){
+  const data={qui:nameOf()+(form===FORMS.apprenti?" (apprenti)":""),periode:P.short,formulaire:P.short+" · "+form.who(),envoyeLe:new Date().toISOString(),
+    f:Object.keys(FORMS).find(k=>FORMS[k]===form),par:PAR?"Elodie":"",
+    reponses:qsNow().map(q=>({id:q.id,question:String(call(q.t)),reponse:fmt(q,true),remarque:""}))};
+  const fini=ok=>{sendState=ok?"saved":"manual";if(screen==="done")render();};
+  const rate=err=>{if(String(err&&err.message||err).indexOf("FERME")>=0){CTX.ferme=true;screen="ferme";render();return}fini(false)};
+  try{google.script.run.withSuccessHandler(()=>fini(true)).withFailureHandler(rate).enregistrerVoeux(data);}catch(e){fini(false);}
+}
+function fmt(q,raw){
+  let s;
+  const jours=()=>{const m=extra[q.id+"@"]||{};return (extra[q.id]||[]).map(i=>`${DAYS[i].j} ${DAYS[i].n}`+(q.fmtDay?` (${q.fmtDay(m[i]||{})})`:q.perday&&pdOn(q,m[i]||{}).length?` (${pdOn(q,m[i]||{}).map(f=>(f.head?f.head+" ":"")+(m[i]||{})[f.k]).join(", ")})`:"")).join(" ; ")};
+  if(q.type==="count") s=q.items.map(it=>{const n=ans[q.id][it],mo=(ans[q.id+"m"]||{})[it];return `${it} ${n}`+(n>0&&mo?` (${mo==="Autre"?(ans[q.id+"mt"]||{})[it]:mo})`:"")}).join(", ");
+  else if(q.type==="daysonly") s=(extra[q.id]||[]).length?jours():"aucun jour";
+  else if(q.type==="team"){const out=ans[q.id]||[],dans=EQUIPE().map(e=>e.n).filter(n=>!out.includes(n));s="Dans l'équipe : "+(dans.join(", ")||"personne")+(out.length?" ; plus dans l'équipe : "+out.join(", "):"")+(FEUILLE().length?"":" (liste connue de MNS Planner, onglet « Équipe » vide)")}
+  else if(q.type==="fields") s=fieldsOn(q).map(f=>extra[q.id+"."+f.k]).join(", ")+(q.days?" : "+jours():"");
+  else if(q.type==="text") s=(ans[q.id]||"").trim()||"—";
+  else { s=ans[q.id];
+    if(q.days&&s===q.days) s+=" : "+jours();
+    if(q.pick&&s===q.pick.on) s+=" → "+extra[q.id];
+    if(q.note&&s===q.note&&extra[q.id+"n"]) s+=" ("+extra[q.id+"n"]+")";
+    if(q.date&&s===q.date) s+=" → "+extra[q.id+"d"]+" ("+dTxt(extra[q.id+"d"],true)+")"; }
+  return raw?s:esc(s);
+}
+/* Lien par personne (Laurent, 04/12/2026) : …/exec?f=mns&qui=Kamal, ?f=apprenti&qui=Justin, ?f=periode&qui=Elodie, ?f=elodie&qui=Elodie.
+   Le prénom vient du lien, s'affiche en haut et ne se change pas ; la liste des noms disparaît. ?periode=printemps pour les vacances de printemps.
+   En aperçu (fichier ouvert seul) : mêmes paramètres dans l'adresse, ou anciens liens #mns-seb, #apprenti-justin, #elodie-periode, #elodie-mns. */
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[\s_]+/g,"-");
+function appliquer(p){p=p||{};
+  const f=norm(p.f), qui=norm(p.qui), lu=norm(CTX.periode), per=lu?(Object.keys(PERIODS).find(k=>lu.indexOf(k)===0)||""):norm(p.periode);
+  PAR=norm(p.par)==="elodie";
+  if(lu&&!per){PAS_PRET=CTX.periode;screen="paspret";return}       // la feuille annonce une période que ce formulaire ne connaît pas encore
+  if(per&&PERIODS[per]) setPeriod(per);
+  if(f==="periode"||f==="elodie"){form=FORMS[f];screen="intro";VERROU=true;return}
+  if(qui==="elodie"){form=FORMS.periode;screen="intro";VERROU=true;return}
+  if(qui&&TEAM[qui]&&f!=="apprenti"){form=FORMS.mns;person=qui;screen="intro";VERROU=true;return}
+  if(qui&&APPRENTIS[qui]&&f!=="mns"){form=FORMS.apprenti;person=qui;screen="intro";VERROU=true;return}
+  if(qui){LIEN_KO=p.qui;return}
+  if(f==="mns"||f==="apprenti") SEUL=f;
+}
+function hashParams(){const h=location.hash.replace("#","").toLowerCase();const m=h.match(/^mns-([a-z-]+)$/),ap=h.match(/^apprenti-([a-z-]+)$/);
+  if(m) return {f:"mns",qui:m[1]}; if(ap) return {f:"apprenti",qui:ap[1]};
+  if(h==="elodie-periode") return {f:"periode"}; if(h==="elodie-mns") return {f:"elodie"}; return null}
+function fermer(){if(CTX.ferme&&!PAR&&(form===FORMS.mns||form===FORMS.apprenti)&&screen==="intro")screen="ferme"}
+if(APERCU){appliquer(hashParams()||Object.fromEntries(new URLSearchParams(location.search)));render()}
+else{$("simBan").hidden=true;screen="attente";render();
+  /* Le lien est lu, puis le script donne le contexte (équipe, période, date butoir). Si le contexte ne vient pas, le formulaire marche quand même : le script revérifie à l'envoi. */
+  const lancer=(p,c)=>{if(c&&c.ok)CTX=Object.assign(CTX,c);screen="start";appliquer(p);fermer();render()};
+  try{google.script.url.getLocation(loc=>{const p=(loc&&loc.parameter)||{};
+    try{google.script.run.withSuccessHandler(c=>lancer(p,c)).withFailureHandler(()=>lancer(p,null)).contexte({f:p.f||"",qui:p.qui||""})}catch(e){lancer(p,null)}})}catch(e){screen="start";render()}}
+</script>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>MNS Planner · tableau de bord</title><script src="relais.js"></script>
+<title>MNS Planner · tableau de bord</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Tableau de bord en lecture seule : une colonne, lisible au téléphone. Couleurs reprises des formulaires. */
+:root{
+  --bg:#f3f7f9; --card:#ffffff; --fg:#10232e; --muted:#4f6672; --line:#d5e1e7;
+  --accent:#0a6e8a; --accent-soft:#e0f0f5; --on-accent:#ffffff; --sim:#b45309; --sim-soft:#fff4e0; --ok:#15803d; --off:#e6ecef; --rouge:#b91c1c; --rouge-soft:#fdecec; --orange:#b45309; --orange-soft:#fff4e0;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1a21; --card:#132730; --fg:#e8f1f4; --muted:#9fb6c0; --line:#24414d;
+  --accent:#4cc3e0; --accent-soft:#163846; --on-accent:#06202a; --sim:#f5b453; --sim-soft:#3a2a10; --ok:#4ade80; --off:#1b323c; --rouge:#f87171; --rouge-soft:#3a1616; --orange:#fbbf24; --orange-soft:#3a2a10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1a21; --card:#132730; --fg:#e8f1f4; --muted:#9fb6c0; --line:#24414d;
+  --accent:#4cc3e0; --accent-soft:#163846; --on-accent:#06202a; --sim:#f5b453; --sim-soft:#3a2a10; --ok:#4ade80; --off:#1b323c; --rouge:#f87171; --rouge-soft:#3a1616; --orange:#fbbf24; --orange-soft:#3a2a10; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap{max-width:560px;margin:0 auto;padding:12px 0 32px}
+.sim{background:var(--sim-soft);color:var(--sim);border:1.5px dashed var(--sim);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;text-align:center;letter-spacing:.04em}
+header{padding:14px 0 6px}
+.who{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pername{font-size:clamp(26px,7vw,34px);font-weight:700;line-height:1.1;color:var(--accent);margin-top:6px;text-wrap:balance}
+.period{color:var(--muted);font-size:16px;margin-top:4px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.card h2{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px;font-weight:700}
+.big{font-size:22px;font-weight:700}
+.card.rouge{border-color:var(--rouge);background:var(--rouge-soft)}
+.card.rouge .big{color:var(--rouge)}
+.small{color:var(--muted);font-size:15px;margin-top:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+dt{color:var(--muted)} dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.ico{flex:none;width:22px;font-weight:700;text-align:center}
+.ok .ico{color:var(--ok)} .manque .ico{color:var(--rouge)}
+.nom{font-weight:700} .role{color:var(--muted);font-size:15px}
+.quand{margin-left:auto;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.manque .quand{color:var(--rouge);font-weight:700}
+.barre{height:10px;border-radius:5px;background:var(--off);overflow:hidden;margin:8px 0 10px}
+.barre>div{height:100%;background:var(--ok)}
+.alerte{color:var(--rouge);font-weight:700;margin-top:10px}
+/* MNS Planner en direct */
+.direct{border-width:2px}
+.etat{display:flex;align-items:center;gap:12px}
+.voyant{flex:none;width:22px;height:22px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px var(--off)}
+.v-vert .voyant{background:var(--ok)} .v-orange .voyant{background:var(--orange)} .v-rouge .voyant{background:var(--rouge)}
+.v-orange{border-color:var(--orange)} .v-rouge{border-color:var(--rouge);background:var(--rouge-soft)}
+.v-rouge .etat .big{color:var(--rouge)} .v-orange .etat .big{color:var(--orange)}
+.next{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-weight:700}
+.next span{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+ol.parcours{list-style:none;margin:12px 0 0;padding:0;counter-reset:none}
+ol.parcours li{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:0;min-height:40px}
+.pas{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:50%;border:2px solid var(--line);color:var(--muted);background:var(--bg)}
+.fait .pas{border-color:var(--ok);color:var(--ok)}
+.fait .nomEtape{color:var(--muted)}
+.encours .nomEtape{font-weight:700;color:var(--accent)}
+.encours .pas{border:0;background:none;width:40px;height:44px}
+.avenir .nomEtape{color:var(--muted)}
+.lien{flex:none;width:2px;height:10px;background:var(--line);margin-left:19px}
+.bonhomme{width:40px;height:44px;display:block}
+@media (prefers-reduced-motion: no-preference){.bonhomme{animation:flotte 2.4s ease-in-out infinite}}
+@keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.hors{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted)}
+.actions{margin-top:12px}
+.actions li{font-size:15px;padding:6px 0}
+.btn{font:inherit;font-weight:700;font-size:18px;min-height:52px;width:100%;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);margin-top:18px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <div class="sim" id="simBan" hidden>APERÇU · données fictives</div>
+  <header><div class="who">MNS Planner · tableau de bord</div><div class="pername" id="per">…</div><div class="period" id="dates"></div></header>
+  <main id="app"><p class="small">Chargement…</p></main>
+  <button class="btn" id="maj" type="button">Mettre à jour</button>
+</div>
+
+<script>
+/* Tableau de bord (?f=tableau), demande de l'Atelier-agents du 05/12/2026 : lecture seule, sans compte, pour le responsable et Élodie.
+   Lit seulement la feuille des réponses par la fonction tableau() de Code.gs : période (Période B2 à B5), date butoir, qui a répondu
+   et qui manque (prénoms, d'après « Équipe » et « Vœux vacances »), prochaine échéance, dernier passage de MNS Planner (B6, rouge après 24 h).
+   Aucun numéro, aucun mail, aucun vœu détaillé. */
+const APERCU=!(window.google&&google.script&&google.script.run);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fr=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"";
+const NOMS={"fevrier-2027":"Vacances de février 2027","printemps-2027":"Vacances de printemps 2027"};
+const nomPeriode=p=>NOMS[p]||(p?p.replace(/-/g," ").replace(/^./,c=>c.toUpperCase()):"Aucune période en cours");
+const FICTIF={ok:true,aujourdhui:"2027-01-20",periode:"fevrier-2027",debut:"2027-02-15",fin:"2027-02-28",envoi:"2027-01-18",butoir:"2027-01-25",relance:"2027-01-22",
+  responsable:"Laurent GO",alertes:[],prochaine:"Relance le 22/01/2027, date butoir le 25/01/2027.",passage:{texte:"20/01/2027 07:53",heures:2.1,etat:"ok"},
+  personnes:[{prenom:"Élodie",role:"la période",recu:"10/01/2027 18:02"},{prenom:"Élodie",role:"en tant que MNS",recu:""},{prenom:"Kamal",role:"MNS",recu:"18/01/2027 12:40"},{prenom:"Seb",role:"MNS",recu:""},{prenom:"Justin",role:"apprenti",recu:""}],
+  attendus:5,recus:2,
+  direct:{present:true,etat:"attend Élodie",voyant:"orange",etape:5,prochaine:"Relance des MNS qui n'ont pas répondu, le 22/01/2027.",
+    etapes:["Go reçu","Formulaire d'Élodie","Contrôle de l'équipe","Infos d'Élodie au projet planning","Formulaires envoyés","Collecte des vœux","Manquants après la date butoir","Vœux au projet planning","Arbitrage d'Élodie","Validation d'Élodie","Changements d'Élodie","Envoi final","Version 2"],
+    actions:["20/01 07:53 · Passage : 2 réponses sur 5","19/01 16:53 · Passage : rien de nouveau","18/01 12:05 · Formulaires envoyés aux MNS","17/01 16:53 · Équipe contrôlée avec Élodie","17/01 07:53 · Réponses d'Élodie reçues"]}};
+
+function afficher(d){
+  if(!d||!d.ok){$("app").innerHTML='<div class="card rouge"><div class="big">Tableau illisible</div><p class="small">La feuille des réponses n\'a pas pu être lue. Préviens le responsable.</p></div>';return}
+  $("per").textContent=nomPeriode(d.periode);
+  $("dates").textContent=d.debut&&d.fin?"du "+fr(d.debut)+" au "+fr(d.fin):"";
+  const p=d.passage||{},rouge=p.etat!=="ok";
+  const txtPassage=p.etat==="ok"?esc(p.texte):p.etat==="ancien"?esc(p.texte):p.etat==="illisible"?"Illisible":"Jamais passé";
+  const sousPassage=p.etat==="ok"?"il y a "+(p.heures<1?"moins d'une heure":Math.floor(p.heures)+" h")
+    :p.etat==="ancien"?"il y a "+Math.floor(p.heures)+" h : plus de 24 h, MNS Planner ne passe plus. Préviens le responsable."
+    :p.etat==="illisible"?"La case B6 de « Période » n'a pas le format JJ/MM/AAAA HH:MM.":"MNS Planner n'a encore jamais écrit son passage.";
+  const pct=d.attendus?Math.round(100*d.recus/d.attendus):0;
+  const lignes=(d.personnes||[]).map(x=>`<li class="${x.recu?"ok":"manque"}"><span class="ico" aria-hidden="true">${x.recu?"✓":"✗"}</span><span><span class="nom">${esc(x.prenom)}</span> <span class="role">${esc(x.role)}</span></span><span class="quand">${x.recu?esc(x.recu):"manque"}</span></li>`).join("");
+  $("app").innerHTML=enDirect(d.direct,p)+`
+  <div class="card"><h2>Prochaine échéance</h2><div class="big">${esc(d.prochaine||"")}</div></div>
+  <div class="card"><h2>Dates</h2><dl>
+    <dt>Envoi aux MNS</dt><dd>${d.envoi?fr(d.envoi):"pas encore"}</dd>
+    <dt>Relance</dt><dd>${d.relance?fr(d.relance):"—"}</dd>
+    <dt>Date butoir</dt><dd>${d.butoir?fr(d.butoir):"—"}${d.ferme?" (formulaires fermés)":""}</dd></dl></div>
+  <div class="card"><h2>Réponses</h2><div class="big">${d.recus} sur ${d.attendus}</div>
+    <div class="barre" role="img" aria-label="${pct} %"><div style="width:${pct}%"></div></div>
+    ${lignes?`<ul>${lignes}</ul>`:'<p class="small">Personne dans l\'onglet « Équipe » pour l\'instant.</p>'}</div>
+  <div class="card${rouge?" rouge":""}"><h2>Dernier passage de MNS Planner</h2><div class="big">${txtPassage}</div><p class="small">${esc(sousPassage)}</p></div>
+  ${(d.alertes||[]).map(a=>`<p class="alerte">${esc(a)}</p>`).join("")}
+  <p class="small">Mis à jour le ${new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}. Page en lecture seule : elle ne change rien.</p>`;
+}
+/* Le petit MNS : bonnet, sifflet. Yeux fermés quand il dort. Aucune image externe. */
+function bonhomme(dort){
+  const yeux=dort?'<path d="M15 15.5h3M22 15.5h3" stroke="var(--fg)" stroke-width="1.6" stroke-linecap="round"/>'
+    :'<circle cx="16.5" cy="15.5" r="1.4" fill="var(--fg)"/><circle cx="23.5" cy="15.5" r="1.4" fill="var(--fg)"/>';
+  return `<svg class="bonhomme" viewBox="0 0 40 44" role="img" aria-label="MNS Planner${dort?" (il dort)":""}">
+    <rect x="11" y="25" width="18" height="15" rx="7" fill="var(--accent)"/>
+    <circle cx="20" cy="16" r="9" fill="#f2c9a0"/>
+    <path d="M11 14a9 9 0 0 1 18 0z" fill="var(--rouge)"/>
+    ${yeux}
+    <path d="M17 20q3 2.2 6 0" stroke="var(--fg)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M20 25v6" stroke="#ffd34d" stroke-width="1.5"/><circle cx="20" cy="32.5" r="2" fill="#ffd34d"/>
+    ${dort?'<text x="30" y="9" font-size="8" font-weight="700" fill="var(--muted)">z</text><text x="34" y="5" font-size="6" font-weight="700" fill="var(--muted)">z</text>':""}
+  </svg>`;
+}
+function enDirect(x,p){
+  if(!x)return"";
+  const titre='<h2>MNS Planner en direct</h2>';
+  if(!x.present)return`<div class="card direct">${titre}<div class="etat"><span class="voyant" aria-hidden="true"></span><div class="big">Pas encore de nouvelles</div></div><p class="small">L'onglet « Période » n'a pas encore les lignes 8 à 15.</p></div>`;
+  const dort=/^dort/i.test(x.etat);
+  const lib=x.etat?x.etat.charAt(0).toUpperCase()+x.etat.slice(1):"Pas encore de nouvelles";
+  const pourquoi=(p.etat==="ancien"||p.etat==="illisible")?"Plus de nouvelles depuis plus de 24 h. Préviens le responsable."
+    :x.voyant==="rouge"?"MNS Planner est bloqué : le responsable est prévenu par mail.":"";
+  const pass=p.etat==="ok"||p.etat==="ancien"?`Dernier passage : ${esc(p.texte)}`:p.etat==="illisible"?"Dernier passage illisible":"Jamais passé";
+  const etapes=x.etapes||[];
+  let parcours="";
+  if(x.etape===null||x.etape===undefined){
+    parcours=`<div class="hors">${bonhomme(dort)}<span>Hors cycle : MNS Planner attend le prochain Go.</span></div>`;
+  }else{
+    parcours='<ol class="parcours">'+etapes.map((nom,i)=>{
+      const cl=i<x.etape?"fait":i===x.etape?"encours":"avenir";
+      const pas=i===x.etape?bonhomme(dort):i<x.etape?'✓':String(i);
+      return`<li class="${cl}"${i===x.etape?' aria-current="step"':""}><span class="pas">${pas}</span><span class="nomEtape">${i} · ${esc(nom)}</span></li>`;
+    }).join("")+"</ol>";
+  }
+  const actions=(x.actions||[]).length?`<ul class="actions">${x.actions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:'<p class="small">Pas encore de nouvelles.</p>';
+  return`<div class="card direct v-${esc(x.voyant)}">${titre}
+    <div class="etat"><span class="voyant" aria-hidden="true"></span><div><div class="big">${esc(lib)}</div><div class="small">${pass}</div></div></div>
+    ${pourquoi?`<p class="alerte">${esc(pourquoi)}</p>`:""}
+    <div class="next"><span>Prochaine action</span>${x.prochaine?esc(x.prochaine):"Pas encore de nouvelles."}</div>
+    ${parcours}
+    <h2 style="margin-top:14px">5 dernières actions</h2>${actions}
+  </div>`;
+}
+function charger(){
+  if(APERCU){$("simBan").hidden=false;afficher(FICTIF);return}
+  $("maj").disabled=true;
+  google.script.run.withSuccessHandler(d=>{$("maj").disabled=false;afficher(d)}).withFailureHandler(()=>{$("maj").disabled=false;afficher(null)}).tableau();
+}
+$("maj").addEventListener("click",charger);
+charger();
+</script>

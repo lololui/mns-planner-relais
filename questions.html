@@ -1,0 +1,250 @@
+<!doctype html><html><head><script src="relais.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formulaire questions en suspens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout : une question par écran, gros boutons pleine largeur, barre d'action collée en bas (pouce). */
+:root{
+  --bg:#f3f7f9; --card:#ffffff; --fg:#10232e; --muted:#4f6672; --line:#d5e1e7;
+  --accent:#0a6e8a; --accent-soft:#e0f0f5; --on-accent:#ffffff; --sim:#b45309; --sim-soft:#fff4e0; --ok:#15803d; --off:#e6ecef;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1a21; --card:#132730; --fg:#e8f1f4; --muted:#9fb6c0; --line:#24414d;
+  --accent:#4cc3e0; --accent-soft:#163846; --on-accent:#06202a; --sim:#f5b453; --sim-soft:#3a2a10; --ok:#4ade80; --off:#1b323c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1a21; --card:#132730; --fg:#e8f1f4; --muted:#9fb6c0; --line:#24414d;
+  --accent:#4cc3e0; --accent-soft:#163846; --on-accent:#06202a; --sim:#f5b453; --sim-soft:#3a2a10; --ok:#4ade80; --off:#1b323c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-block:12px 0}
+.sim{background:var(--sim-soft);color:var(--sim);border:1.5px dashed var(--sim);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;text-align:center;letter-spacing:.04em}
+header{padding:14px 0 6px}
+.who{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mega{font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1;color:var(--accent);letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}
+.mega span{display:block;font-size:.46em;line-height:1.05;color:var(--fg);letter-spacing:0;margin-top:6px}
+.period{font-size:17px;color:var(--muted);margin-top:2px;font-weight:700}
+.pername{font-size:clamp(28px,8vw,38px);font-weight:700;line-height:1.1;color:var(--accent);margin-top:6px;text-wrap:balance}
+.foot .in{flex-wrap:wrap}
+.btn.back{flex:1 1 100%;background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.step{font-size:14px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+main{flex:1;padding:14px 0 200px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;margin:4px 0 8px;text-wrap:balance}
+h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
+.help{color:var(--muted);font-size:16px;margin:0 0 16px}
+.choices{display:grid;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{width:100%;min-height:60px;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-size:19px;font-weight:700;
+  background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}
+.grid2 .choice{min-height:52px;font-size:17px;padding:10px 12px}
+.choice .dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.choice[aria-pressed="true"] .dot{background:var(--accent);border-color:var(--accent)}
+.choice[aria-pressed="true"] .dot::after{content:"";width:10px;height:10px;border-radius:inherit;background:var(--on-accent)}
+.choice:focus-visible,.btn:focus-visible,.day:focus-visible,.step-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sub{margin-top:14px;padding:14px;background:var(--card);border:2px solid var(--accent);border-radius:14px}
+.sub p{margin:0 0 10px;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wk{grid-column:1/-1;font-size:14px;color:var(--muted);margin-top:4px}
+.day{font:inherit;min-height:56px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;padding:4px 0;line-height:1.1}
+.day small{display:block;font-size:12px;color:var(--muted)}
+.day b{font-size:18px}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.day[aria-pressed="true"] small{color:var(--on-accent)}
+.day:disabled{background:var(--off);color:var(--muted);border-style:dashed;cursor:not-allowed}
+.day em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.counter span{font-weight:700;font-size:19px}
+.seg{display:flex;gap:6px}
+.counter span small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.counter.wide{flex-wrap:wrap}
+.counter.wide .seg{width:100%}
+.counter.wide .step-btn{flex:1;width:auto;min-width:0}
+.step-btn{font:inherit;font-weight:700;width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;font-size:20px}
+.step-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+textarea{width:100%;font:inherit;font-size:17px;min-height:100px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:10px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.foot .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{font:inherit;font-weight:700;font-size:19px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:0 18px;cursor:pointer}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.start .choice{flex-direction:column;align-items:flex-start;gap:2px}
+.start .choice small{font-weight:400;font-size:15px;color:var(--muted)}
+.known{display:grid;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.known div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);font-size:17px}
+.known div:first-child{border-top:0}
+.known span{color:var(--muted)} .known b{text-align:right}
+.recap{display:grid;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.recap div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:16px}
+.recap div:first-child{border-top:0}
+.recap b,.recap span{min-width:0} .recap span{text-align:right;color:var(--muted)}
+.edit{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+.done{text-align:center;padding-top:30px}
+.done .big{font-size:64px;color:var(--ok);line-height:1}
+.agent{margin-top:20px;text-align:left;font-size:14px;color:var(--muted)}
+.agent pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;font-size:13px;color:var(--fg);white-space:pre-wrap;word-break:break-word}
+select,input[type=text]{width:100%;font:inherit;font-size:17px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:8px 10px}
+.cm{display:grid;gap:6px;margin:-2px 0 6px}
+.pd{margin-top:14px;padding:14px;background:var(--card);border:2px solid var(--accent);border-radius:14px;display:grid;gap:12px}
+.pd>p{margin:0;font-weight:700}
+.pdday b{display:block;margin-bottom:6px}
+.pdday .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pdday label{font-size:13px;color:var(--muted);display:grid;gap:3px}
+.pdday select{font-size:15px;min-height:44px;padding:6px}
+.pdday .full{grid-column:1/-1}
+.pdday .pdm span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.pdday .pdm div{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pdday .pdh{grid-column:1/-1;font-style:normal;font-weight:700;font-size:14px;margin-top:4px}
+.warn{margin:0;color:var(--sim);font-weight:700;font-size:15px}
+.new{display:inline-block;font-size:12px;font-weight:700;color:var(--sim);border:1.5px solid var(--sim);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.theme{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 10px;margin-bottom:8px}
+.ctx{background:var(--card);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 14px;font-size:17px;color:var(--fg);margin:0 0 16px}
+.sub p small{font-weight:400;color:var(--muted)}
+.recap em{font-style:normal;color:var(--fg)}
+</style></head><body>
+
+<div class="wrap">
+  <header id="hd"></header>
+  <main id="app"></main>
+</div>
+<div class="foot" id="foot"><div class="in" id="footIn"></div></div>
+
+<script>
+{
+/* Questions en suspens pour Élodie : propositions de règles (liste source : plannings/propositions-regles-elodie.md).
+   Chaque réponse devient une règle du cadre pour MNS Planner. */
+const OUI3=["Oui","Oui, si c'est possible","Non"];
+const QS=[
+  {id:"P1",theme:"Leçons",t:"Après chaque leçon, un quart d'heure de retour avant de reprendre la surveillance ?",
+   ctx:"Aujourd'hui, pour une leçon de 9h à 10h, le MNS arrive à 8h45 pour se préparer, puis il doit être en surveillance dès 10h. Sans temps de retour, il n'y arrive jamais.",
+   opts:OUI3},
+  {id:"P2",theme:"Éveil aquatique",t:"Si aucun MNS ne choisit l'éveil comme activité préférée, qui l'anime ?",
+   ctx:"Dans leur formulaire, les MNS indiquent l'activité qu'ils préfèrent animer.",
+   opts:["MNS Planner désigne celui qui a le moins animé (suivi d'équité)","Un tour de rôle fixe entre les MNS","Je désigne moi-même","Pas d'éveil ces vacances-là"]},
+  {id:"P3",theme:"Éveil aquatique",t:"Le jour de repos de l'animateur de l'éveil, qui fait la séance ?",
+   ctx:"Un stage d'éveil, c'est 5 séances de 45 min du lundi au vendredi. Un MNS travaille 4 jours : il ne peut pas tout faire seul. Dans leur formulaire, on demande aux MNS : « S'il faut remplacer l'animateur de l'éveil aquatique le jour de son repos, es-tu d'accord pour faire cette séance ? »",
+   opts:["D'abord un MNS volontaire, sinon un 2e MNS choisi par l'équité","D'abord un MNS volontaire, sinon un MNS qui travaille 5 jours cette semaine-là, sinon l'équité","Je désigne moi-même"]},
+  {id:"P4",theme:"Soirées",t:"Un MNS qui finit à 18h45 après ses leçons du matin, ça compte comme une soirée ?",
+   ctx:"Avec une leçon à 9h, il commence à 8h45. La loi limite la journée à 10h : il quitte le bord à 18h30 et finit son service à 18h45, après le change. Il ne peut donc pas fermer.",
+   opts:OUI3},
+  {id:"P5",theme:"Tes règles « si possible »",t:"Quand tes règles « si possible » se gênent, on lâche dans cet ordre ?",
+   ctx:"On garde d'abord : 1) 4 MNS à la fermeture, 2) aucun MNS à 0 soirée dans la semaine, 3) le volant avant l'administratif, 4) l'administratif par blocs d'1h, 5) au plus 1h30 d'affilée au bord. Si deux règles se gênent, MNS Planner sacrifie celle qui est le plus bas dans la liste.",
+   opts:["Oui, cet ordre me va","Oui, avec une remarque (écris-la en dessous)","Non, je préfère un autre ordre (écris-le en dessous)"]},
+  {id:"P6",theme:"Congés",t:"Trop de demandes de congés la même semaine : qui est servi en premier ?",
+   ctx:"Il faut au moins la moitié des MNS présents, assez de monde pour la surveillance et 4 MNS le soir. Si toutes les demandes ne passent pas, MNS Planner doit savoir qui garder.",
+   opts:["Celui qui a eu le moins de congés accordés aux vacances précédentes","L'ancienneté","Je tranche moi-même"]},
+  {id:"P7",theme:"Repas",t:"À quelle heure placer la pause repas de 30 min ?",
+   ctx:"Aujourd'hui, aucune règle ne dit à quel moment de la journée la placer.",
+   opts:["Pendant la fermeture du midi (13h30-15h) quand c'est possible","N'importe quand dans la journée","Je précise en remarque"]},
+  {id:"P8",theme:"Journées",t:"Les journées d'un MNS dans la semaine doivent-elles être à peu près égales ?",
+   ctx:"Rien n'empêche aujourd'hui une journée de 10h suivie d'une journée de 4h, tant que le total de la semaine est juste.",
+   opts:["Oui, des journées à peu près égales","Peu importe, tant que les heures sont faites"]},
+  {id:"P9",theme:"Leçons",t:"Un stage de leçons sur 3 ou 4 jours : quels jours ?",
+   ctx:"Les MNS indiquent s'ils font des leçons et sur combien de jours, pas lesquels.",
+   opts:["Toujours des jours qui se suivent","Peu importe","Le MNS choisit ses jours dans son formulaire"]},
+  {id:"P10",theme:"Centres de loisirs",t:"Si tu réponds « Je ne sais pas encore » pour les centres de loisirs, on fait comment ?",
+   ctx:"Dans ton formulaire des vacances, tu peux répondre « Je ne sais pas encore » à la question des centres de loisirs.",
+   opts:["Prévoir 2 MNS de 14h à 15h du lundi au vendredi, au cas où","Attendre ma réponse avant de faire le planning","Faire sans, et je préviens s'il y en a"]},
+  {id:"P11",theme:"Centres de loisirs",t:"Les 2 MNS du centre de loisirs de 14h à 15h : où est leur préparation avant la réouverture de 15h ?",
+   ctx:"Avant chaque ouverture au public, l'équipe a 15 min de préparation. Ces 2 MNS sont déjà au bord jusqu'à 15h.",
+   opts:["Ils enchaînent sans préparation","Surveillance de 14h à 14h45, puis préparation","Un 3e MNS fait la préparation"]},
+  {id:"P12",theme:"Espace ludique",t:"Le rangement de l'espace ludique dure combien de temps ?",
+   ctx:"MNS Planner doit le compter dans le temps de travail de celui qui range.",
+   opts:["15 min","30 min","Ça dépend du bassin (précise en remarque)"]},
+  {id:"P13",theme:"Toi au bord du bassin",t:"Si tu as dit « Oui, je peux dépanner », quand MNS Planner te met-il au bord ?",
+   ctx:"Dans ton formulaire, tu peux dire si tu acceptes de surveiller pour dépanner.",
+   opts:["Seulement s'il reste un trou de surveillance","Aussi pour avoir 4 MNS à la fermeture","Aussi pour éviter qu'un MNS fasse trop de soirées"]},
+  {id:"P14",theme:"Apprentis",t:"Aux vacances d'avril, un apprenti peut-il animer seul, avec son tuteur au bord du bassin ?",
+   ctx:"Aujourd'hui, un apprenti n'anime jamais seul : il est seulement en doublon. Ce point est « à reconfirmer » depuis le 24 octobre.",
+   opts:["Non, jamais seul : doublon seulement","Oui, à partir d'avril, avec le tuteur au bord"]},
+  {id:"P15",theme:"Équité",t:"Pour répartir les activités équitablement, MNS Planner compare comment ?",
+   ctx:"MNS Planner compte les séances animées par chaque MNS : une aquagym, un aquabike ou une aqua box = 1 séance, un stage d'éveil = 5 séances. Mais un MNS en congé une semaine en anime forcément moins : il faut savoir à quoi rapporter ce nombre.",
+   opts:["Par vacances : le nombre de séances de chaque vacances, cumulé d'une vacances à l'autre","Par semaine : le nombre de séances par semaine travaillée","Par jour travaillé : le nombre de séances divisé par les jours travaillés"]},
+  {id:"P16",theme:"Calendrier des formulaires",t:"Quand MNS Planner envoie-t-il les formulaires aux MNS ?",
+   ctx:"Tu remplis ton formulaire en premier. Ensuite, MNS Planner envoie le leur à chaque MNS. Tes réponses aux 4 questions sur le calendrier serviront à chaque vacances.",
+   opts:["6 semaines avant le début des vacances","5 semaines avant","4 semaines avant","Je précise en remarque"]},
+  {id:"P17",theme:"Calendrier des formulaires",t:"Quelle date butoir pour que les MNS rendent leur formulaire ?",
+   ctx:"Cette date sera écrite en haut de leur formulaire : « Tu as jusqu'au … pour répondre ».",
+   opts:["1 semaine après l'envoi","10 jours après l'envoi","2 semaines après l'envoi","Je précise en remarque"]},
+  {id:"P18",theme:"Calendrier des formulaires",t:"Quand MNS Planner relance-t-il ceux qui n'ont pas répondu ?",
+   ctx:"La relance part seulement aux MNS qui n'ont pas encore rendu leur formulaire.",
+   opts:["3 jours avant la date butoir","La veille de la date butoir","Deux relances : à mi-parcours et la veille","Je précise en remarque"]},
+  {id:"P19",theme:"Calendrier des formulaires",t:"Après la date butoir, que se passe-t-il pour un MNS qui n'a pas répondu ?",
+   ctx:"Le formulaire le dira aux MNS dès le départ.",
+   opts:["Il fait ses demandes par écrit, directement à toi","Le planning se fait sans ses souhaits","Je précise en remarque"]},
+];
+let ans={}, com={}, idx=0, screen="intro", fromRecap=false, sendState="sending";
+const LS="qs-elodie-brouillon";
+try{const d=JSON.parse(localStorage.getItem(LS)||"null"); if(d){ans=d.ans||{};com=d.com||{};}}catch(e){}
+function garde(){try{localStorage.setItem(LS,JSON.stringify({ans,com}))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function header(){
+  const pct=screen==="q"?Math.round(idx/QS.length*100):screen==="intro"?0:100;
+  $("hd").innerHTML=`<div class="who">Élodie · cheffe de bassin</div><div class="pername">Questions en suspens</div><div class="period">Pour que MNS Planner fasse les plannings comme toi</div>
+   <div class="bar"><i style="width:${pct}%"></i></div><div class="step">${screen==="q"?`Question ${idx+1} sur ${QS.length}`:screen==="intro"?"Avant de commencer":screen==="recap"?"Vérifie tes réponses":"Terminé"}</div>`;
+}
+function render(){
+  header(); const app=$("app"), fi=$("footIn");
+  if(screen==="intro"){
+    app.innerHTML=`<h2>Bonjour Élodie</h2><p class="help" style="font-size:18px;color:var(--fg)">Quand tu fais les plannings, tu appliques des règles que tu n'as jamais eu besoin d'écrire. MNS Planner (l'assistant informatique qui prépare les plannings), lui, a besoin qu'on les lui dise.</p>
+     <p class="help" style="font-size:17px">Voici ${QS.length} questions, une par écran. Touche ta réponse ; tu peux ajouter une remarque si tu veux. Environ 6 minutes. Tes réponses deviennent des règles du planning, et tu pourras les changer quand tu veux.</p>`;
+    fi.innerHTML=`<button class="btn primary" id="nx">Commencer</button>`;
+    $("nx").onclick=()=>{screen="q";render();scrollTo(0,0)}; return;
+  }
+  if(screen==="q"){
+    const q=QS[idx];
+    app.innerHTML=`<span class="theme">${esc(q.theme)}</span><h2>${esc(q.t)}</h2><div class="ctx">${esc(q.ctx)}</div>
+     <div class="choices">${q.opts.map(o=>`<button class="choice" data-o="${esc(o)}" aria-pressed="${ans[q.id]===o}"><span class="dot"></span>${esc(o)}</button>`).join("")}</div>
+     <div class="sub"><p>Une remarque ? <small>(facultatif)</small></p><textarea id="cm" placeholder="Ex. : oui, sauf le samedi">${esc(com[q.id]||"")}</textarea></div>`;
+    app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ans[q.id]=b.dataset.o;garde();render()});
+    $("cm").oninput=e=>{com[q.id]=e.target.value;garde()};
+    const ok=!!ans[q.id], last=idx===QS.length-1;
+    fi.innerHTML=(fromRecap?`<button class="btn back" id="rc" ${ok?"":"disabled"}>Revenir au récapitulatif</button>`:"")+`<button class="btn" id="bk">Retour</button><button class="btn primary" id="nx" ${ok?"":"disabled"}>${last?"Vérifier":"Suivant"}</button>`;
+    if(fromRecap) $("rc").onclick=()=>{screen="recap";render();scrollTo(0,0)};
+    $("bk").onclick=()=>{if(idx===0)screen="intro";else idx--;render();scrollTo(0,0)};
+    $("nx").onclick=()=>{if(!last)idx++;else screen="recap";render();scrollTo(0,0)};
+    return;
+  }
+  if(screen==="recap"){ fromRecap=false;
+    app.innerHTML=`<h2>Tes réponses</h2><p class="help">Tout est juste ? Touche « Modifier » pour changer une réponse.</p><div class="recap">`+
+      QS.map((q,i)=>`<div><b>${esc(q.t)}</b><span>${esc(ans[q.id])}${(com[q.id]||"").trim()?` <em>(${esc(com[q.id].trim())})</em>`:""}<button class="edit" data-i="${i}">Modifier</button></span></div>`).join("")+`</div>`;
+    app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{idx=+b.dataset.i;fromRecap=true;screen="q";render();scrollTo(0,0)});
+    fi.innerHTML=`<button class="btn" id="bk">Retour</button><button class="btn primary" id="nx">Envoyer mes réponses</button>`;
+    $("bk").onclick=()=>{screen="q";idx=QS.length-1;render()}; $("nx").onclick=()=>{screen="done";sendState="sending";render();scrollTo(0,0);envoyer()}; return;
+  }
+  if(screen==="done"){
+    const txt=texte(), share=!!navigator.share;
+    const msg={sending:`<p class="help">Envoi en cours…</p>`,
+      saved:`<p class="help"><b>Tes réponses sont enregistrées.</b> Laurent et MNS Planner les reçoivent directement. Tu peux fermer cette page.</p>`,
+      manual:`<p class="help"><b>Dernière étape :</b> envoie tes réponses à Laurent. ${share?"Touche « Envoyer à Laurent » et choisis Mail ou Messages, ou bien copie-les":"Copie-les"} et colle-les dans un mail ou un SMS pour lui.</p>`}[sendState];
+    app.innerHTML=`<div class="done"><div class="big">${sendState==="saved"?"✓":"✉"}</div><h2>${sendState==="saved"?"Merci, c'est enregistré":"Merci !"}</h2>${msg}</div>
+     <div class="agent">Tes réponses :<pre id="txt"></pre></div><p class="help" id="st" role="status"></p>`;
+    $("txt").textContent=txt;
+    fi.innerHTML=(sendState==="saved"?`<button class="btn" id="cp">Copier mes réponses</button>`:
+      (share?`<button class="btn" id="cp">Copier</button><button class="btn primary" id="sh">Envoyer à Laurent</button>`:`<button class="btn primary" id="cp">Copier mes réponses</button>`));
+    $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("st").textContent="Copié. Colle-le dans un mail ou un SMS à Laurent.";}catch(e){$("st").textContent="Sélectionne le texte ci-dessus et copie-le.";}};
+    if($("sh")) $("sh").onclick=async()=>{try{await navigator.share({title:"Questions en suspens : réponses d'Élodie",text:txt});$("st").textContent="Envoyé. Merci !";}catch(e){}};
+  }
+}
+function texte(){
+  return "Élodie | Questions en suspens | "+new Date().toLocaleDateString("fr-FR")+"\n\n"+QS.map((q,i)=>`${i+1}. ${q.t}\n→ ${ans[q.id]}${(com[q.id]||"").trim()?"\n   Remarque : "+com[q.id].trim():""}`).join("\n\n");
+}
+function envoyer(){
+  const data={qui:"Élodie",formulaire:"Questions en suspens",envoyeLe:new Date().toISOString(),reponses:QS.map(q=>({id:q.id,question:q.t,reponse:ans[q.id],remarque:(com[q.id]||"").trim()}))};
+  const fini=ok=>{ if(ok){try{localStorage.removeItem(LS)}catch(e){}} sendState=ok?"saved":"manual"; if(screen==="done") render(); };
+  try{
+    google.script.run.withSuccessHandler(()=>fini(true)).withFailureHandler(()=>fini(false)).enregistrer(data);
+  }catch(e){ fini(false); }
+}
+render();
+}
+</script>
+</body></html>
