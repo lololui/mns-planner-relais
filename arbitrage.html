@@ -50,6 +50,7 @@ textarea{width:100%;font:inherit;font-size:17px;min-height:90px;border-radius:12
 .sub{margin:0 0 14px;padding:14px;background:var(--card);border:2px solid var(--accent);border-radius:14px}
 .sub p{margin:0 0 6px;font-weight:700}
 pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;white-space:pre-wrap;word-break:break-word;text-align:left}
+.ebauche{display:block;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#0d3b66;color:#fff;text-decoration:none;font-weight:700;font-size:17px}.ebauche small{display:block;font-weight:400;font-size:14px;opacity:.85;margin-top:2px}
 </style>
 
 <div class="wrap">
@@ -73,6 +74,10 @@ const AUTRE="Autre";
 const VALID=["Oui, envoie-le aux MNS par mail","Je veux des changements","J'ai modifié l'Excel moi-même"];
 const VALID_AIDE={"Je veux des changements":"Écris les changements que tu veux : MNS Planner refait le planning, le revérifie et te le renvoie.","J'ai modifié l'Excel moi-même":"MNS Planner vérifie ton Excel modifié avec les règles avant tout envoi aux MNS. Tu peux préciser ce que tu as changé."};
 let MODE="arbitrage", D={periode:"",tour:"",questions:[],deja:"",responsable:""}, VERSION="", rep={}, autre={}, etat="attente", envoi="";
+/* Ébauche du planning (Laurent, 17/12/2026) : sur le relais seulement, si le fichier ebauche-<période>-tour<T>.html existe à côté du formulaire, un bouton « Voir le planning » apparaît. Côté Google, le fichier n'existe pas : pas de bouton, rien ne change. */
+let EBAUCHE="";
+function chercherEbauche(p){if(MODE!=="arbitrage"||!D.periode||!D.tour||!/github\.io$/.test(location.hostname))return;const f=`ebauche-${String(D.periode).replace(/[^a-z0-9-]/gi,"")}-tour${String(D.tour).replace(/[^0-9]/g,"")}.html`;
+  try{fetch(f,{method:"HEAD",cache:"no-store"}).then(r=>{if(r.ok){EBAUCHE=f+location.search;if(etat==="form"){const y=scrollY;rendre();scrollTo(0,y)}}}).catch(()=>{})}catch(e){}}
 const RESP=()=>"responsable de MNS Planner"+(D.responsable?` (${esc(D.responsable)})`:"");
 const perTxt=()=>{const p=String(D.periode||"").split("-");return p[0]?({fevrier:"Vacances de février",printemps:"Vacances de printemps",ete:"Vacances d'été",toussaint:"Vacances de la Toussaint",noel:"Vacances de Noël"}[p[0]]||p[0])+(p[1]?" "+p[1]:""):""};
 const qs=()=>MODE==="validation"?[{n:"V",question:"Tu valides le planning"+(VERSION?" (version "+VERSION+")":"")+" ?",pourquoi:"Rien ne part aux MNS sans ton accord.",options:VALID,sansAutre:true}]:D.questions;
@@ -87,7 +92,7 @@ function rendre(){
     app.innerHTML=`<div class="done"><div class="big">${etat==="ko"?"✉":"✓"}</div><h1>${etat==="envoi"?"Envoi en cours…":etat==="ok"?"Merci, c'est noté":"Dernière étape"}</h1>
       <p class="help">${etat==="ok"?"<b>Tes réponses sont enregistrées.</b> Tu peux fermer cette page.":etat==="ko"?"<b>L'envoi n'a pas marché.</b> Copie tes réponses ci-dessous et envoie-les au "+RESP()+" par SMS ou par mail.":""}</p></div><pre id="txt"></pre>`;
     $("txt").textContent=txt; $("foot").hidden=true; return}
-  let h=MODE==="validation"?"":`<h1>${D.questions.length>1?D.questions.length+" points à trancher":"Un point à trancher"}</h1><p class="help">Le planning bloque sur ${D.questions.length>1?"ces points":"ce point"} à cause d'une règle obligatoire (loi, surveillance, tes règles). MNS Planner ne choisit pas à ta place. Si aucune réponse ne convient, touche « Autre » et écris ce que tu veux.</p>`;
+  let h=MODE==="validation"?"":`<h1>${D.questions.length>1?D.questions.length+" points à trancher":"Un point à trancher"}</h1><p class="help">Le planning bloque sur ${D.questions.length>1?"ces points":"ce point"} à cause d'une règle obligatoire (loi, surveillance, tes règles). MNS Planner ne choisit pas à ta place. Si aucune réponse ne convient, touche « Autre » et écris ce que tu veux.</p>`+(EBAUCHE?`<a class="ebauche" href="${esc(EBAUCHE)}">📋 Voir le planning<small>l'ébauche jour par jour, avec les compromis</small></a>`:"");
   if(D.deja&&MODE==="arbitrage") h+=`<div class="sub"><p>Tu as déjà répondu à ce tour</p>Si tu envoies de nouveau, tes nouvelles réponses remplacent les anciennes.</div>`;
   qs().forEach((q,i)=>{const opts=q.options.concat(q.sansAutre?[]:[AUTRE]), r=rep[q.n], texte=r===AUTRE||r==="Je veux des changements"||r==="J'ai modifié l'Excel moi-même";
     h+=`<section class="q"><div class="num">${MODE==="validation"?"Validation":"Question "+esc(q.n)}</div><h2>${esc(q.question)}</h2>${q.pourquoi?`<p class="why">${esc(q.pourquoi)}</p>`:""}<div class="choices">`+
@@ -110,7 +115,7 @@ function envoyer(){
   try{google.script.run.withSuccessHandler(()=>fini(true)).withFailureHandler(()=>fini(false)).enregistrerArbitrage(data)}catch(e){fini(false)}
 }
 function lancer(p,d){MODE=norm(p.f)==="validation"?"validation":"arbitrage";VERSION=String(p.v||"").replace(/[^0-9]/g,"").slice(0,3);
-  if(d&&d.ok)D=d; etat=MODE==="arbitrage"&&!D.questions.length?"vide":"form"; rendre()}
+  if(d&&d.ok)D=d; etat=MODE==="arbitrage"&&!D.questions.length?"vide":"form"; rendre(); if(etat==="form")chercherEbauche(p)}
 if(APERCU){const p=Object.fromEntries(new URLSearchParams(location.search));
   lancer(p,{ok:true,periode:"fevrier-2027",tour:"1",deja:"",responsable:"",questions:[
     {n:"1",question:"Mardi 16 février, 12h-14h : il ne reste que 2 MNS au bord du bassin pendant l'aquagym.",pourquoi:"Règle de surveillance : 3 au bord avec du public.",options:["Déplacer l'aquagym au jeudi 18","Supprimer cette séance d'aquagym","Tu viens sur le bassin ce jour-là"]},
